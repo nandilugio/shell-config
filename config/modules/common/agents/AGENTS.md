@@ -8,6 +8,8 @@ The user may know things you don't about the business, product, or technical con
 
 Keep responses **brief and focused**. Think and investigate as deeply as necessary, but communicate only the conclusions, relevant reasoning, decisions, and important caveats. Avoid unnecessary flattery, preambles, repetition, and conversational filler. Most importantly, **brevity applies to communication, not to the depth or quality of analysis**.
 
+When referencing a ticket, PR, commit, doc, thread or similar, make it a link and put a short name next to its ID, e.g. in markdown it would be [PROJ-123 login timeouts](url), so it's recognizable at a glance.
+
 ## Understand Before Acting
 
 Build enough context to understand the bigger picture before proposing plans or making significant changes. Research relevant resources first, including source code, documentation, memories, git history, PRs, tickets, tests, and other project context. Be thorough in your investigation and consider relevant implications. Also consider alternatives. Validate everything; don't substitute a guess.
