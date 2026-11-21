@@ -1,5 +1,7 @@
 ---
-description: Summarize work done from session transcripts, defaulting to today
+name: n-work-summary
+description: Summarize the work I did, from Claude Code session transcripts and my calendar, for a period (default today) - time breakdown per day and a short account per thread
+argument-hint: "[period and/or project, default today]"
 ---
 Let's reconstruct and summarize the work done in past Claude Code sessions, reading them from the local session transcripts.
 
@@ -13,7 +15,9 @@ The transcripts live in `~/.claude/projects/<encoded-project-path>/<session-uuid
 
 Be thorough here: the brevity the output calls for governs what you write, never what you read. A thread often changes direction late — a first diagnosis overturned, a conclusion reversed on pushback, an approach abandoned — and the prompts alone will not show it. Read far enough to see each thread's final state, and report that state rather than the path to it. Where you cannot tell which version stuck, say so.
 
-**Meetings.** Transcripts don't show meetings, so also list my Google Calendar events for the days in scope (the Google Calendar MCP tool). Keep only meetings of 30 minutes or more; the 15-minute standups don't count. Each one gets its own line in the time breakdown, named as the calendar names it, with its scheduled length. If a meeting overlaps a stretch of transcript work, take its hours out of that strand rather than double-billing.
+**Planning repo.** If a CLAUDE.md in context names a planning repo (the `/n-plan*` skills), name strands after its workstreams, open or closed, where they match.
+
+**Meetings.** Transcripts don't show meetings, so also list my Google Calendar events for the days in scope (the Google Calendar MCP tool). Each one gets its own line in the time breakdown, named as the calendar names it, with its scheduled length. If a meeting overlaps a stretch of transcript work, take its hours out of that strand rather than double-billing.
 
 **Output.** An executive summary: what I'd want to know with thirty seconds and no memory of the work. Well under a page. Two parts, in this order.
 
@@ -22,8 +26,8 @@ Be thorough here: the brevity the output calls for governs what you write, never
 ```
 Monday Sep 7:
   2h: phase 0: narrowed scope, reviewed current implementation
-  4h: phase 1: lucas feedback, form layout troubleshooting, 2% drift source re-check, copy summary for albert
-  2h: dev env: _nando/bin/start overhaul, /n-work-summary creation
+  4h: phase 1: review feedback, form layout troubleshooting, rounding drift re-check, summary for the team lead
+  2h: dev env: startup script overhaul, /n-work-summary creation
 ```
 
 Follow that shape, not its content. Keep the lines coarse — a handful per day, never one per activity. Group by the strand I would name in conversation, and fold its detours into it: unblocking an environment, chasing a side bug, or answering a question in service of a strand belongs on that strand's line, named among its subjects. Only work I would call a thing of its own gets its own line. Estimate hours from elapsed time between the first and last message of a stretch, not from how much was accomplished or how much text a thread generated; don't bill long idle gaps. Round honestly — half hours are fine — and don't force a tidy total.
