@@ -61,6 +61,6 @@ reviews of PR #52 and PR #490
 - Recurring issues get a generic one-line description; the period's specifics live in the worklog comments.
 - Worklog comments are my words from the summary, minus the workstream's name when the issue already says it. Keep a topic prefix that tells apart work within one issue, like "follower nulls:" on a broader discovery issue. Otherwise don't reword.
 
-When we learn something new about the tracker or its conventions, propose adding it to `context.md`.
+When we learn something new about the tracker or its conventions, add it to `context.md`.
 
 Input: $ARGUMENTS

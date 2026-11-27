@@ -5,7 +5,7 @@ disable-model-invocation: true
 ---
 Read `~/.claude/skills/n-plan/spec.md` and follow it.
 
-Take the range from the standup cadence in `context.md`: from the previous standup until now. Build the picture from a subagent that follows `~/.claude/skills/n-work-summary/SKILL.md` for that range and returns its summary (the transcript scan stays out of this session), plus the workstream entries.
+Take the range from the standup cadence in `context.md`, up to now. Build the picture from a subagent that follows `~/.claude/skills/n-work-summary/SKILL.md` for that range and returns its summary (the transcript scan stays out of this session), plus the workstream entries.
 
 Show it in the conversation only, as an index to glance at while I speak:
 - **Done**

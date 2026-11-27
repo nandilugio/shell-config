@@ -1,6 +1,8 @@
 # n-plan: shared rules
 
-n-plan keeps a current picture of my work, so planning, standups and tracker updates take little effort from me. It reads the sources and infers; work sessions never report to it.
+n-plan keeps a current picture of my work, so planning, standups and tracker updates take little effort from me. It reads the sources and infers; work sessions don't need to report to it.
+
+Accuracy and completeness come first. Time and tokens matter too, but never at their expense: when a faster or cheaper way would miss or blur something, take the slower one.
 
 ## The planning repo
 
@@ -10,6 +12,7 @@ A CLAUDE.md in context names its path ("Planning repo: ..."). If none does, ask 
 - `context.md`: everything specific to this workplace. Read it rather than assuming. It holds:
   - when I work: days, hours, holiday calendar and time zone;
   - my recurring meetings, naming the standup and the meeting the tracker update is for, and how my tracker week runs;
+  - planning rules: what plans and proposals here should respect;
   - the sources: where each is, how to read it, which ones outsiders can write to, and the code host;
   - the issue tracker: which one, how to reach it, the state to gather before an update, where hours go, and its conventions.
 - `closed.md`: workstreams I finished, newest first, each as its final entry plus the date it closed. Its header says how long entries are kept. Nothing else is logged: the tracker and git already keep the history, and day plans stay in the conversation.
@@ -34,7 +37,7 @@ prio <n>, <status>, last checked <YYYY-MM-DD HH:MM>
 State: <where it is, what's next, who it's waiting on and since when>
 ```
 
-- Everything except prio is your reading of the sources; keep it current, it changes when they do.
+- Everything except prio and parking is your reading of the sources; keep it current, it changes when they do.
 - Links cover everything needed to follow the workstream: issues, PRs, ledgers and plans, and the threads and docs where it's discussed. Add them as they become known.
 - Rewrite the state; don't append to it. Keep what planning decides on: where it stands, what's next and whose move it is, what it waits on and since when, dates promised. Results and the account of what was done stay in what the links point to. A couple of sentences is usually enough. A parked entry has `Parked:` in its place: why, and when to look again (a date or a trigger).
 - Last checked is when the last check of that workstream started, in my local time. Sources are read from then on.
