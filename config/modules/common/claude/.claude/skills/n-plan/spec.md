@@ -36,7 +36,7 @@ State: <where it is, what's next, who it's waiting on and since when>
 
 - Everything except prio is your reading of the sources; keep it current, it changes when they do.
 - Links cover everything needed to follow the workstream: issues, PRs, ledgers and plans, and the threads and docs where it's discussed. Add them as they become known.
-- Rewrite the state; don't append to it. Two or three sentences: where it is, what's next, who it's waiting on; the detail stays in what the links point to. A parked entry has `Parked:` in its place: why, and when to look again (a date or a trigger).
+- Rewrite the state; don't append to it. Keep what planning decides on: where it stands, what's next and whose move it is, what it waits on and since when, dates promised. Results and the account of what was done stay in what the links point to. A couple of sentences is usually enough. A parked entry has `Parked:` in its place: why, and when to look again (a date or a trigger).
 - Last checked is when the last check of that workstream started, in my local time. Sources are read from then on.
 - The workstream name works as the short name for its links anywhere you mention them.
 - When a source shows work no workstream covers, propose a new one. A new workstream is investigated in full when it's created, and that moment is its first last checked.

@@ -12,6 +12,6 @@ Show it in the conversation only, as an index to glance at while I speak:
 - **Doing**
 - **Blocked or asks**
 
-One line per item, workstream name first, no hours. Shorter than feels right.
+One line per item, workstream name first, no hours. Name the customer or brand when known. Shorter than feels right.
 
 $ARGUMENTS

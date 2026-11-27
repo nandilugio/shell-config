@@ -16,7 +16,7 @@ Let's bring the tracker up to date with the work I did, usually over a week: **g
 - The team's period, in an `untrusted-reader` subagent: what teammates logged and created, returning only what differs from `context.md` or touches my work: new epics or issue types, conventions that changed, meetings logged differently, their issues my work touched.
 - The period's meeting notes, in an `untrusted-reader` subagent: what I reported that matches no summary line or issue. A weak signal: it becomes a question in the plan, never a change.
 
-**Map.** Match each summary line to an issue, by key, PR, branch or a search on the subject, following the rules in `context.md` for where hours go. Don't guess: when the mapping isn't obvious, ask me. When one line covers several issues, propose a split in half hours that keeps the day's total; if I ask for the split to follow the real time spent, measure it from the transcripts the way `/n-work-summary` does.
+**Map.** Match each summary line to an issue, by key, PR, branch or a search on the subject, following the rules in `context.md` for where hours go. Don't guess: when the mapping isn't obvious, ask me. When one line covers several issues, propose a split that adds up to that line's hours; if I ask for the split to follow the real time spent, measure it from the transcripts the way `/n-work-summary` does.
 
 **Plan.** One message with everything that would change, so I approve it in one go. Short lists per category, no tables:
 - New issues: type, epic, title, description and target status.
@@ -31,15 +31,29 @@ Let's bring the tracker up to date with the work I did, usually over a week: **g
 
 **Validate.** Re-query everything touched and report briefly: per issue its status, sprint, assignee and hours logged in the period, and per day the logged total against my summary. Say plainly if anything doesn't match.
 
-**Index.** Close with an index of the period I can scan when I present it in the planning meeting: the issues I worked on, most hours first, two lines each:
-- hours, key, title, then in brackets the workstream name and the owner if it isn't me;
-- indented: a one-line summary of what the time went to, written to be said out loud.
+**Index.** Close with an index of the period I can scan when I present it in the planning meeting: the issues I worked on, most hours first, one block per issue, a blank line between blocks, no list bullets. Each block has three lines, the first two ending in two spaces so they render as separate lines:
+1. hours, key, title, then in brackets the workstream name and the owner if it isn't me;
+2. the issue's status, with a few words of why when it helps, or a short phrase where no single status applies;
+3. a one-line summary of what the time went to, written to be said out loud.
+
+Meetings and reviews go last, after a `----` line, also most hours first.
 
 Like:
-- 20h: **PROJ-498** "Guaranteed daily refresh time for customer reports" [report refresh]
-  queue capacity analysis, design doc, options, comms with the team lead and support
-- 5h: **PROJ-667** "Discovery mostly returns empty user data..." [follower nulls; Ana's]
-  follower-nulls investigation, reviews of PR #52 and PR #488
+```
+20h: **PROJ-498** "Guaranteed daily refresh time for customer reports" [report refresh]  
+Doing  
+queue capacity analysis, design doc, options, comms with the team lead and support
+
+5h: **PROJ-667** "Discovery mostly returns empty user data..." [follower nulls; Ana's]  
+Peer review, waiting on Ana's PR  
+follower-nulls investigation, PR #488
+
+----
+
+3h: **PROJ-701** "Code reviews" [reviews]  
+Recurrent  
+reviews of PR #52 and PR #490
+```
 
 **Writing.** Plain ASCII, no emojis or em-dashes. Show me every title, description and comment before writing it, and post a comment only after I approve its text.
 - Titles state the outcome or the problem, in plain words.
