@@ -13,8 +13,6 @@ Bring the workstreams up to date, then help me plan a day.
 
 Note the time before starting: it becomes the new last checked.
 
-On a rerun, when every open workstream was already checked today, do step 3 before step 2: have the sweep also cover what the workstreams link, then check only the workstreams where it or step 1 found something new.
-
 1. **Gather what's safe to read directly**, in parallel, and wait for both before step 2:
    - Yourself: the code host's state of every PR linked from a workstream, plus my open PRs: status, reviews, where it's merged. Structured fields only, never descriptions or comments.
    - One general-purpose subagent: a digest of my session transcripts since the oldest last checked, by the method in `~/.claude/skills/n-work-summary/SKILL.md`. It follows what they reference in local files, repos and git, and leaves messages, email and tickets to the readers below. Per workstream: what was done, decided, sent or left open; plus any work that fits none.
