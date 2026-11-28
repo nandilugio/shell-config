@@ -7,7 +7,7 @@ are in git history: until 2026-11-16 in each module's own `TODO.md`.
 ## nvim
 
 Paths are relative to `config/modules/common/nvim/.config/nvim/`. Of items
-1-33, all but these four are closed: the next is 34.
+1-38, all but these nine are closed: the next is 39.
 
 ### 14. UPSTREAM BUG — reblame crashes across a rename
 
@@ -271,9 +271,196 @@ worktree in a pane" need. If the latter, prototype: `worktree add`, `:cd`,
 `gitsigns` base as today, `worktree remove` on leaving, and measure what the
 guards section shrinks to.
 
+---
+
+### 34. which-key shows its preset wording over our fold keys
+
+**Where:** `lua/setup/keymaps.lua`, `read_presets()`.
+
+**Why:** Found 2026-11-24 while reviewing a branch. Our own wording replaces
+a preset's only for keys in `M.labels` (`zr`). For keys in `M.maps` the
+preset label is still added, and wins in the popup over the mapping's desc:
+
+| key | shown (which-key's preset) | ours (the mapping's desc) |
+|---|---|---|
+| `zc` | `[c]lose fold under cursor` | `[c]lose fold` |
+| `zC` | `[C]lose all folds under cursor` | `[C]lose fold and those containing it` |
+| `za` | `Toggle fold under cursor` | `Toggle fold` |
+| `zA` | `Toggle [A]ll folds under cursor` | `Toggle fold, [A]s zC or zO` |
+| `zm` | `Fold [m]ore` | `[m]ask one more level (fold more)` |
+| `zM` | `Close all folds` | `[M]ask all` |
+| `zR` | `Open all folds` | `[R]eveal all` |
+
+So the mask / reveal mnemonics never show, and `zC`'s preset text is wrong:
+it closes the fold and those containing it, not the ones under the cursor.
+These seven are the only overlap between `M.maps` and the presets.
+
+Once ours show, `zA`'s has a false mnemonic: `with_mnemonic` brackets the
+first word starting with the key's letter, here "as". Reword the label, or
+write its brackets by hand.
+
+**Do:** In `read_presets()`, skip a preset entry for a key `M.maps` maps in
+that mode, so which-key falls back to the mapping's own (bracketed) desc.
+Check the popup then shows it; not yet verified.
+
+---
+
+### 35. which-key shows ftplugin mappings as their raw right-hand side
+
+**Where:** Neovim's Vimscript ftplugins (`$VIMRUNTIME/ftplugin/ruby.vim:195-245`
+and others); nothing in this config labels them.
+
+**Why:** Found 2026-11-24 in a Ruby buffer: the `g` popup lists `g]` and
+`g<C-]>` as `<SNR>32_:exe "tselect <SNR>32_<lt>ctag>"<SNR>32_tagzv`. These
+ftplugins map buffer-local keys with no description, and which-key shows the
+right-hand side in its place. Per filetype (checked headless on 0.12.6):
+
+- ruby: `[m ]m [M ]M` (method start/end), `[[ ]] [] ][` (class/module),
+  text objects `im am iM aM`, tag jumps `<C-]> g] g<C-]>` and their
+  `<C-w>` forms (`] <C-]> g] g<C-]> } g}`), `gf <C-w>f <C-w><C-f> <C-w>gf`.
+- python: `[m ]m [M ]M [[ ]] [] ][`, normal, visual and operator-pending.
+- vim: `[[ ]] [] ][ [" ]"`.
+- lua, markdown (normal mode), sh, yaml, json: none. Markdown's visual
+  `[[ ]]` are bare.
+
+The ruby ones are worth having: method and class navigation, and `<C-]>` on
+`Foo::Bar` or `valid?` takes the whole name. With an LSP attached `:tag`
+goes through its `'tagfunc'`, so they still reach the server.
+
+**Do:** Decide between:
+
+1. Label them: a table of labels per filetype, added buffer-local on
+   `FileType` (which-key's `buffer` field). Keeps the keys and teaches them;
+   a list to keep in step with the ftplugins.
+2. which-key's `filter` option: hide mappings with no description. Generic,
+   no list, but hides `]m` and friends, which then go unlearned.
+3. `g:no_plugin_maps` (or `g:no_ruby_maps` etc.): drop the mappings
+   altogether. Loses the navigation.
+
+Leaning to 1 for ruby and python, perhaps with 2 as the fallback for the
+rest.
+
+---
+
+### 36. `]q` / `[q` land inside closed folds
+
+**Where:** Neovim's default `]q` family (`$VIMRUNTIME/lua/vim/_core/defaults.lua:300-345`);
+nothing in this config.
+
+**Why:** Found 2026-11-24 while reviewing. `]c` / `[c` open the folds around
+the hunk they reach (gitsigns runs `foldopen!`); `]q` / `[q` leave the cursor
+on a closed fold. `'foldopen'` does include `quickfix`, so a typed `:cnext`
+opens them, but the option is ignored inside a mapping: "When the command is
+part of a mapping this option is not used. Add the |zv| command to the
+mapping" (`:help 'foldopen'`). Core's `]q` is a mapping running `:cnext`, so
+it never opens folds. The same holds for `[Q ]Q [<C-Q> ]<C-Q>` and the
+location list's `[l ]l [L ]L [<C-L> ]<C-L>`. `]d` / `]e` / `]w` are fine:
+`vim.diagnostic.jump()` runs `normal! zv` itself (`diagnostic.lua:1232`).
+
+**Do:** Wrap those defaults rather than redefine them: take each one's
+callback from `maparg()`, map the key to call it and then `normal! zv`,
+keeping core's desc and error handling. A loop over the key list, somewhere
+near `options.lua`'s fold settings or in `setup/keymaps.lua`. Check counts
+(`3]q`) and the end-of-list error still behave. Possibly an upstream report
+too: the defaults could honour `'foldopen'` themselves.
+
+---
+
+### 37. "Before" and "after" modes beside the inline diff
+
+**Where:** `lua/setup/git.lua`, next to `inline_diff()` (`<leader>ugd`).
+
+**Why:** Asked for 2026-11-24 while reviewing. The inline diff shows both
+sides at once: removed lines and words in red, added ones on green. Two more
+views of the same hunks, as I understand the ask (not yet confirmed): **before**,
+the file as the base has it, with what the change removed marked and what it
+added hidden; **after**, the file as it is, with what was added marked and
+nothing of the removed text shown. A toggle that steps through the three,
+or a key each.
+
+**Do:** Investigate how, then decide. Unchecked leads:
+
+- after: the inline diff without the removed lines (virtual lines) and the
+  removed words, keeping the added lines' and words' backgrounds.
+- before: the removed lines as virtual lines, the added lines hidden.
+  Hiding real lines may be possible with an extmark's `conceal_lines` (check
+  it exists in 0.12 and how the cursor and folds treat concealed lines),
+  else folds; or show the base revision itself (`:Gitsigns show`, which
+  opens it as a read-only buffer) with its own highlighting.
+- How either behaves with editing, `]c`, staging and review mode, which
+  switches the inline diff on today.
+
+---
+
+### 38. Review mode, driven by an agent over the socket
+
+**Where:** `lua/setup/review.lua`: `move()` (the first checkout's question),
+and the base pass (`run_pass()`, `change_base`).
+
+**Why:** Reported 2026-11-26 by a Claude session that drives this Neovim over
+its socket (`nvim --server <sock> --remote-expr ...`) to set up reviews. Two
+problems:
+
+1. **The first checkout asks, and an agent can't answer.** `go_to(rev)` and
+   `step(dir)` go through `move()`, which on a review's first checkout asks
+   through `confirm()` ("Now: `git switch --detach <sha>`. Run?") and records
+   the answer in the module-local `state.confirmed`. Over the socket a direct
+   call blocks `--remote-expr` until you answer in Neovim; `vim.schedule`
+   moves the prompt to you; answering with `--remote-send` keystrokes is
+   ruled out (in insert mode they become text); and nothing outside the
+   module can set the flag. So an agent can't take a review to a commit even
+   when you've approved the checkout in chat. Checked in the code.
+2. **The base can miss a buffer that's still attaching.** Opening a file
+   (`execute('drop ...')`) and running `:Review` in back-to-back calls left
+   that buffer comparing against HEAD (`git_obj.revision` nil, 0 hunks) while
+   gitsigns' global base was the merge-base, until `change_base(<base>, true)`
+   was run again. Waiting ~3 s between the two avoided it. Not reproduced
+   here; by hand it could happen too, just less likely.
+
+**Do:** Weigh, with you:
+
+- For 1: an option on `go_to` / `step` that takes the checkout as approved,
+  or an agent-facing entry point that does; how that keeps the question for
+  people pressing `]v`, and what still guards the refusals (`blocked()`).
+- For 2: reproduce first; then re-apply the base to buffers that attach
+  after the pass (e.g. on gitsigns' attach), rather than once at entry.
+
 ## tmux
 
-Nothing open. Items 1-6 are closed: the next is 7.
+Paths are relative to `config/modules/common/tmux/.config/tmux/`. Of items
+1-7, all but this one are closed: the next is 8.
+
+### 7. Pane resizing has arrow keys only, no hjkl
+
+**Where:** tmux's default bindings; nothing in `tmux.conf` touches them.
+
+**Why:** Found 2026-11-24. The arrows after the prefix come in three
+defaults, all repeatable (`-r`, within `repeat-time`, 500 ms):
+
+| keys | does |
+|---|---|
+| `Pref ←↓↑→` | select the pane |
+| `Pref C-←↓↑→` | resize by 1 cell |
+| `Pref M-←↓↑→` | resize by 5 cells |
+
+`M-a` is the prefix, so with Alt still held from it the arrows arrive as
+`M-←` etc. and resize: how it was found, Alt held, expecting hjkl to do the
+same. None of this has an hjkl twin, unlike pane focus and swapping (`M-hjkl`,
+`M-S-HJKL`, which take no prefix). After the prefix, `h` is the config's
+help popup, `k` clears the pane and `l` is the default `last-window`; `j`
+and every `C-` and `M-` variant of the four are free.
+
+In 3.8 the defaults wrap each resize in an `if-shell` on
+`#{floating_pane_flag}` (a floating pane resizes the other way round), as
+`tmux list-keys -T prefix C-Up` shows. A twin should copy that, not plain
+`resize-pane`.
+
+**Do:** Decide which tiers to mirror. At least `Pref M-hjkl` (5 cells, the
+Alt-held case, with nothing to displace); maybe `Pref C-hjkl` (1 cell), both
+`-r`, copying the defaults' commands. Plain `Pref hjkl` would displace the
+help popup, clear and `last-window`, and select panes, which `M-hjkl`
+already does without the prefix. Test both resize directions on a floating
+pane.
 
 ## claude
 
@@ -285,3 +472,99 @@ Nothing open. Items 1-6 are closed: the next is 7.
 **Do:** Check it has a generic section for each tool an agent commonly has to
 deal with: git, docker, and so on. Today only git has one ("Working with git",
 under Access and Boundaries).
+
+---
+
+### 2. n-nvim: act freely while I'm elsewhere, ask while I'm in nvim
+
+**Where:** `config/modules/common/claude/.claude/commands/n-nvim.md`.
+
+**Why:** Asked for 2026-11-26. The agent drives the session's nvim over its
+socket while I may be using that same nvim. When I'm not looking at it, it
+can do whatever the task needs; when I am, its changes (opening files,
+moving the cursor, reloading) collide with what I'm doing. Then it should
+ask instead, in a way that doesn't break its train of thought. How is to be
+brainstormed; one idea is Claude Code's structured question with options,
+rather than stopping on a free-text reply.
+
+**Do:** Define "focused" and how the agent checks it, then write the rule
+into the command. Leads, partly checked:
+
+- tmux: the pane holding nvim is found by matching nvim's tty
+  (`--remote-expr` on `nvim_get_api_info` / `getpid()`, then `ps`) against
+  `#{pane_tty}`. Focused if that pane is the active one of the active window
+  of a session whose client is focused: tmux 3.8's `#{client_flags}` has
+  `focused` (seen live, thanks to `focus-events on`).
+- nvim itself: Neovim has `FocusGained` / `FocusLost` but no way to ask for
+  the current state, so the config would record it (a global set by those
+  autocmds) for `--remote-expr` to read. Also worth reading: `mode()`
+  (insert, a command line or a pending prompt means I'm mid-action).
+- Without tmux (nvim straight in a terminal), only nvim's own record works.
+- What counts as conflicting: probably anything that changes the window or
+  buffer I'm in; reading state (`getbufvar`, buffer lines) never needs to ask.
+
+---
+
+### 3. A "prepare for compaction" command
+
+**Where:** a new command under `config/modules/common/claude/.claude/commands/`;
+`skills/n-plan-close/SKILL.md` ends with the same operation for its own case.
+
+**Why:** Asked for 2026-11-26. I type it by hand in most long sessions: about
+15 times between 2026-09-28 and 2026-11-26 across the hatchet, shell-config
+and personal projects (read from the session transcripts, my messages and the
+agents' replies). The asks, which have converged:
+
+1. **Persist.** Bring the ledger, plan, docs, notes and memories up to date,
+   correct as of today, consistent internally and with each other; keep any
+   documentation that will be useful later; code and docs consistent.
+2. **Summarize** where we are and what's ahead: done, next steps, what is
+   waiting on me and on others.
+3. **Hand me a `/compact` prompt** that keeps what the files don't hold, aimed
+   at a named next step ("another run of /n-review-cycle", "the report for
+   ..."), above all proposals awaiting my answer and drafts not yet used.
+   Sometimes I compact only part of the conversation ("from before this
+   message", "the last part, where we drafted the comms").
+
+The `/compact` lines that worked best had the same shape: what the session is
+for; what to read first (memory, scratchpad, ledger, by path); repo and branch
+state at compaction (commits, pushed or not); next steps; my open decisions;
+proposals and drafts awaiting me; how we work in this session. Plus "preserve
+verbatim ids, hashes, paths, numbers, decisions and who made them; drop tool
+output and dead ends", in one fenced block to paste.
+
+After compacting I usually send a second, matching message: "ok just
+compacted, thoroughly read the PRs, diffs, ledger, plan, notes, memories and
+whatever else you need; dig deep, validate everything". A resume half,
+perhaps.
+
+**Do:** Design it with me:
+
+- One command or a pair (prepare / resume); how it relates to `n-hi-again`,
+  which covers coming back after a break.
+- Arguments: the next step the compaction is for, and optionally where the
+  partial compaction starts.
+- What it must never put in the `/compact` line: anything sensitive (tokens,
+  credentials, personal data); the line goes into the summary as is.
+- Whether `n-plan-close` then calls it instead of carrying its own wording.
+
+---
+
+### 4. n-review-cycle's commit plan and `--autosquash`
+
+**Where:** `config/modules/common/claude/.claude/commands/n-review-cycle.md`,
+Phase 4's commit plan and Phase 5.
+
+**Why:** Asked for 2026-11-26: the commit plan at the end of a cycle may use
+`git rebase --autosquash`. The command already names it as one of two routes
+(`:60`: "fold the fixes into the commits they correct (as fixups,
+autosquashed from `<start>` with a non-interactive rebase, ...), or add them
+as new commits on top").
+
+**Do:** Discuss what should change: whether autosquash becomes the default
+route when the commits aren't on a remote (or have no reviews yet); spelling
+out the mechanics so applying the plan is mechanical (`git commit
+--fixup=<sha>` per fix, `--fixup=amend:<sha>` or `--fixup=reword:<sha>` where
+a message changes, then `git rebase --autosquash <start>`, which needs no
+`-i`: checked in 2.56's `git help rebase`); and how the plan
+shows it to me before it runs.
