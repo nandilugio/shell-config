@@ -7,7 +7,7 @@ are in git history: until 2026-11-16 in each module's own `TODO.md`.
 ## nvim
 
 Paths are relative to `config/modules/common/nvim/.config/nvim/`. Of items
-1-38, all but these nine are closed: the next is 39.
+1-39, all but these ten are closed: the next is 40.
 
 ### 14. UPSTREAM BUG — reblame crashes across a rename
 
@@ -425,10 +425,32 @@ problems:
 - For 2: reproduce first; then re-apply the base to buffers that attach
   after the pass (e.g. on gitsigns' attach), rather than once at entry.
 
+---
+
+### 39. Scrolling drags the cursor along
+
+**Where:** `lua/options.lua` (`scrolloff = 10`); Neovim itself.
+
+**Why:** Asked for 2026-12-01: scroll away (wheel, `<C-e>`, `<C-d>`) without
+the cursor having to stay on screen, as in other editors. Neovim can't: "If
+the cursor position is moved off of the window, the cursor is moved onto the
+window (with 'scrolloff' screen lines around it)" (`:help scroll.txt`, top);
+there is no option to let it go. Our `scrolloff = 10` makes it move ten lines
+sooner than it would.
+
+**Do:** Look for the closest approximation, e.g.:
+
+- a way back: remember where the cursor was when a scroll moved it
+  (`WinScrolled`), and a key, or the first edit or motion, that returns
+  there and scrolls it into view;
+- a smaller `scrolloff`, or none while scrolling with the mouse;
+- what other people do (plugins faking a detached cursor), weighed against
+  this config's few-dependencies rule.
+
 ## tmux
 
 Paths are relative to `config/modules/common/tmux/.config/tmux/`. Of items
-1-7, all but this one are closed: the next is 8.
+1-8, all but these two are closed: the next is 9.
 
 ### 7. Pane resizing has arrow keys only, no hjkl
 
@@ -461,6 +483,40 @@ Alt-held case, with nothing to displace); maybe `Pref C-hjkl` (1 cell), both
 help popup, clear and `last-window`, and select panes, which `M-hjkl`
 already does without the prefix. Test both resize directions on a floating
 pane.
+
+---
+
+### 8. Mouse selection and copying, closer to ordinary apps
+
+**Where:** `tmux.conf`, Copy mode settings; Ghostty's `super+c`
+(`../ghostty/config`).
+
+**Why:** Asked for 2026-12-01: selecting and copying with the mouse should
+feel more like a normal UI app. Today (checked on the live server):
+
+- Dragging enters copy mode and selects; releasing keeps the selection and
+  copies nothing (our `MouseDragEnd1Pane stop-selection`). `y` copies and
+  leaves copy mode, Esc leaves without copying, a click clears the
+  selection.
+- Double and triple click are tmux's defaults: select a word or line, then
+  `copy-pipe-and-cancel` 0.3 s later, so they copy and leave copy mode. That
+  contradicts the config's own comment ("the mouse never copies and never
+  leaves copy mode").
+- Copies reach the system clipboard through OSC 52 (`set-clipboard
+  external`, no `copy-command`).
+- Cmd+C is Ghostty's `copy_to_clipboard`, which copies Ghostty's own
+  selection, not tmux's. Ghostty keeps Shift+drag for its own selection
+  (`mouse-shift-capture = false`, the default) unless the program asks
+  otherwise with `XTSHIFTESCAPE`; whether tmux does is unchecked. A
+  Ghostty selection also ignores pane borders and tmux's scrollback.
+
+**Do:** Decide the model, then bind it. Likely pieces: Cmd+C copying tmux's
+selection when one is active (Ghostty sending a key tmux binds in
+copy mode, or Ghostty's own selection with Shift as the documented way);
+whether releasing a drag copies (as on Linux) or only Cmd+C does (as on
+macOS); double and triple click consistent with whichever; staying in copy
+mode after copying, so the scrollback position isn't lost; and the clash with
+the comment either way.
 
 ## claude
 
