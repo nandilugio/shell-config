@@ -332,7 +332,12 @@ if [ -n "$GIT_TEXT" ]; then
     idx_git=$LAST_IDX
 fi
 
-add_seg "${#model}" "${CYAN}${model}${RESET}"
+# Fable stands out in orange; other models stay in the theme's cyan.
+case "$model" in
+    Fable*) MODEL_COLOR="$HEAT_ORANGE" ;;
+    *)      MODEL_COLOR="$CYAN" ;;
+esac
+add_seg "${#model}" "${MODEL_COLOR}${model}${RESET}"
 idx_model=$LAST_IDX
 
 # Effort always truncated to 2 chars (lo/me/hi/xh/ma); the color carries it.
@@ -372,7 +377,7 @@ while [ "$total" -gt "$max_width" ] && [ "$step" -lt 9 ]; do
             if [ "${#MODEL_SHORT}" -lt "${seg_lens[idx_model]}" ]; then
                 total=$(( total - seg_lens[idx_model] + ${#MODEL_SHORT} ))
                 seg_lens[$idx_model]=${#MODEL_SHORT}
-                seg_texts[$idx_model]="${CYAN}${MODEL_SHORT}${RESET}"
+                seg_texts[$idx_model]="${MODEL_COLOR}${MODEL_SHORT}${RESET}"
             fi
             ;;
         3)
