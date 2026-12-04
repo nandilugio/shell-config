@@ -7,7 +7,7 @@ are in git history: until 2026-11-16 in each module's own `TODO.md`.
 ## nvim
 
 Paths are relative to `config/modules/common/nvim/.config/nvim/`. Of items
-1-39, all but these ten are closed: the next is 40.
+1-40, all but these eleven are closed: the next is 41.
 
 ### 14. UPSTREAM BUG — reblame crashes across a rename
 
@@ -446,6 +446,32 @@ sooner than it would.
 - a smaller `scrolloff`, or none while scrolling with the mouse;
 - what other people do (plugins faking a detached cursor), weighed against
   this config's few-dependencies rule.
+
+---
+
+### 40. Ruby: `grr` misses calls made through a symbol
+
+**Where:** `lua/setup/lsp.lua` (ruby-lsp), `<leader>fR`; maybe a new fallback.
+
+**Why:** Asked for 2026-12-03. `grr` on a Ruby method lists its direct calls
+but not those that name it by symbol, a common Rails pattern:
+`before_action :authorize`, `after_commit :sync`, `validate :check_x`,
+`send(:foo)`, `delegate :foo, to:`, `alias_method`. The cheatsheet already
+says to grep for these (`<leader>fw`), but that's a second step you have to
+remember.
+
+**Do:** Investigate, then decide:
+
+- whether ruby-lsp (0.26.11 here) or its Rails add-on (`ruby-lsp-rails`)
+  report symbol references, and in which setups. The Ruby 2.7 projects run
+  ruby-lsp against the standalone bundle in `ruby-lsp/Gemfile`, where the
+  project's gems (Rails included) aren't indexed, so an add-on may not load
+  there at all;
+- if not, merging grep hits for `:name` (word-bounded, plus `"name"`) into
+  the references list, marked as textual, in `grr`'s quickfix and
+  `<leader>fR`'s picker, without redefining core's `grr`;
+- the cost of false positives on common names, and whether this belongs to
+  Ruby only.
 
 ## tmux
 
