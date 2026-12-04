@@ -12,7 +12,8 @@
 #       "hideVimModeIndicator": true,
 #       "refreshInterval": 60
 #     }
-# Requires: bash 3.2+, jq, git >= 2.15; tmux when run inside it
+# Requires: bash 3.2+, jq >= 1.5, git >= 2.15; tmux when run inside it
+# Portable: must run on macOS (BSD tools) and Linux (GNU tools) alike.
 
 # No globbing anywhere; keeps unquoted expansions (path splitting) literal.
 set -f
@@ -30,10 +31,6 @@ if [ -z "$max_width" ] && [ -n "${TMUX_PANE:-}" ]; then
     esac
 fi
 max_width=${max_width:-90}
-
-# Percentages at or above this never drop from the ladder (orange and red
-# bands): a hot value is worth showing even over shorter segments.
-HOT_PCT=70
 
 # Theme colors: the terminal's palette.
 DARK_GRAY=$'\033[90m'
@@ -59,31 +56,44 @@ RESET=$'\033[0m'
 
 # Single jq call: extract all needed fields at once, one per line.
 # (Not @tsv: it backslash-escapes embedded tabs/newlines instead of raw output.)
+# jq also reads the clock, sparing a `date` process: for each limit, the
+# seconds left until its reset (negative once past) and the reset epoch (Unix
+# seconds), both whole and empty without a numeric resets_at. Formatting stays
+# with `date`: jq's local-time functions are 1.6+ and unstable by its manual.
 {
     IFS= read -r cwd
     IFS= read -r model
     IFS= read -r effort
     IFS= read -r context_used
     IFS= read -r five_hour
+    IFS= read -r five_hour_left
     IFS= read -r five_hour_reset
     IFS= read -r seven_day
+    IFS= read -r seven_day_left
     IFS= read -r seven_day_reset
     IFS= read -r vim_mode
 } <<<"$(
     jq -r '
+        def secs_left: if type == "number" then . - now | floor else "" end;
+        def epoch: if type == "number" then floor else "" end;
         (.workspace.current_dir // .cwd),
         (.model.display_name // "Claude"),
         (.effort.level // ""),
         (.context_window.used_percentage // ""),
         (.rate_limits.five_hour.used_percentage // ""),
-        (.rate_limits.five_hour.resets_at // ""),
+        (.rate_limits.five_hour.resets_at | secs_left),
+        (.rate_limits.five_hour.resets_at | epoch),
         (.rate_limits.seven_day.used_percentage // ""),
-        (.rate_limits.seven_day.resets_at // ""),
+        (.rate_limits.seven_day.resets_at | secs_left),
+        (.rate_limits.seven_day.resets_at | epoch),
         (.vim.mode // "")
     '
 )"
 
-# $HOME prefix collapsed to ~ (e.g. /Users/nandosq/dev -> ~/dev)
+# Helpers return a single value in REPLY (sparing the subshell of a $(...)
+# capture), and several in named globals.
+
+# $HOME prefix collapsed to ~ (e.g. /Users/nandosq/dev -> ~/dev).
 collapse_home() {
     local path="$1" home="${HOME:-}"
     if [ -n "$home" ]; then
@@ -93,7 +103,7 @@ collapse_home() {
             path="~/${path#"$home"/}"
         fi
     fi
-    echo "$path"
+    REPLY="$path"
 }
 
 # Fish-style abbreviation: every ancestor element shortened to its first
@@ -106,7 +116,7 @@ abbreviate_path() {
     local dir="${path%/*}"
 
     if [ "$dir" = "$path" ] || [ -z "$dir" ]; then
-        echo "$path"
+        REPLY="$path"
         return
     fi
 
@@ -124,7 +134,7 @@ abbreviate_path() {
         fi
     done
 
-    echo "${abbreviated}${last}"
+    REPLY="${abbreviated}${last}"
 }
 
 # Single git call: `status --porcelain=v2 --branch` reports branch/detached
@@ -205,19 +215,19 @@ read_git_segment() {
 # GNU (-d @) date. Empty on any failure (non-numeric epoch, no date binary).
 fmt_epoch() {
     local epoch="$1" fmt="$2"
+    REPLY=""
     case "$epoch" in
         ''|*[!0-9]*) return ;;
     esac
-    date -r "$epoch" +"$fmt" 2>/dev/null || date -d "@$epoch" +"$fmt" 2>/dev/null
+    REPLY=$(date -r "$epoch" +"$fmt" 2>/dev/null || date -d "@$epoch" +"$fmt" 2>/dev/null)
 }
 
 # Usage color gradient: gray (low) -> yellow -> orange -> red (near full).
-# Result in REPLY (avoids a subshell on this hot path).
 usage_color() {
     local used="$1"
     if [ "$used" -lt 50 ]; then
         REPLY="$HEAT_GRAY"
-    elif [ "$used" -lt "$HOT_PCT" ]; then
+    elif [ "$used" -lt 70 ]; then
         REPLY="$HEAT_YELLOW"
     elif [ "$used" -lt 90 ]; then
         REPLY="$HEAT_ORANGE"
@@ -227,7 +237,6 @@ usage_color() {
 }
 
 # Effort color: gray below high, yellow at high, orange at xhigh, red at max.
-# Result in REPLY.
 effort_color() {
     case "$1" in
         high)  REPLY="$HEAT_YELLOW" ;;
@@ -237,17 +246,17 @@ effort_color() {
     esac
 }
 
-# Compact model name into MODEL_SHORT: first two chars of the name plus the
-# first version-looking token (contains a digit), parenthetical suffix
-# dropped (e.g. "Opus 4.8 (1M context)" -> "Op4.8", "Fable 5" -> "Fa5").
+# Compact model name: first two chars of the name plus the first
+# version-looking token (contains a digit), parenthetical suffix dropped
+# (e.g. "Opus 4.8 (1M context)" -> "Op4.8", "Fable 5" -> "Fa5").
 abbrev_model() {
-    local name="${model%% (*}" rest tok
-    MODEL_SHORT="${name:0:2}"
+    local name="${1%% (*}" rest tok
+    REPLY="${name:0:2}"
     rest="${name#* }"
     [ "$rest" = "$name" ] && return
     for tok in $rest; do
         case "$tok" in
-            *[0-9]*) MODEL_SHORT="${MODEL_SHORT}${tok}"; return ;;
+            *[0-9]*) REPLY="${REPLY}${tok}"; return ;;
         esac
     done
 }
@@ -257,10 +266,6 @@ seg_texts=()
 seg_lens=()
 seg_on=()
 
-# Percentage segments, for danger-ordered dropping: segment index and value.
-pct_idxs=()
-pct_vals=()
-
 add_seg() { # <visible_len> <colored_text>; leaves the new index in LAST_IDX
     seg_lens+=("$1")
     seg_texts+=("$2")
@@ -268,27 +273,38 @@ add_seg() { # <visible_len> <colored_text>; leaves the new index in LAST_IDX
     LAST_IDX=$(( ${#seg_texts[@]} - 1 ))
 }
 
+# Whether <pct> exceeds the share of its window elapsed by now, the window
+# being the <period> seconds ending <secs_left> from now. Never when the reset
+# is past (negative), unknown (empty) or further than a whole window away.
+ahead_of_pace() {
+    local pct="$1" secs_left="$2" period="$3"
+    case "$secs_left" in
+        ''|*[!0-9]*) return 1 ;;
+    esac
+    [ "$secs_left" -le "$period" ] || return 1
+    [ $(( pct * period )) -gt $(( 100 * (period - secs_left) )) ]
+}
+
 # Colored "<prefix><pct>%" usage segment, skipped (LAST_IDX=-1) if not numeric.
 # Truncates any fractional part (values arrive as integers in practice).
-# When hot (pct >= HOT_PCT) and a reset epoch is given, the window's reset time
-# is appended as "(<time>)" directly after the percentage, in the same color.
-add_usage_seg() {
-    local prefix="$1" value="$2" reset_epoch="$3" reset_fmt="$4"
+# A colored (highlighted) one gets, from the optional window details, the
+# reset as "(<reset>)" after it and a red "*" in front when ahead of pace.
+add_usage_seg() { # <prefix> <value> [<secs_left> <period> <reset_epoch> <reset_fmt>]
+    local prefix="$1" value="$2" secs_left="${3:-}" period="${4:-}"
+    local reset_epoch="${5:-}" reset_fmt="${6:-}"
     LAST_IDX=-1
     local pct="${value%%[.,]*}"
     case "$pct" in
         ''|*[!0-9]*) return ;;
     esac
-    local extra="" extra_len=0
-    if [ "$pct" -ge "$HOT_PCT" ] && [ -n "$reset_epoch" ]; then
-        local reset
-        reset=$(fmt_epoch "$reset_epoch" "$reset_fmt")
-        [ -n "$reset" ] && { extra="(${reset})"; extra_len=$(( ${#reset} + 2 )); }
-    fi
     usage_color "$pct"
-    add_seg $(( ${#prefix} + ${#pct} + 1 + extra_len )) "${REPLY}${prefix}${pct}%${extra}${RESET}"
-    pct_idxs+=("$LAST_IDX")
-    pct_vals+=("$pct")
+    local color="$REPLY" text="${prefix}${pct}%" mark=""
+    if [ "$color" != "$HEAT_GRAY" ]; then
+        ahead_of_pace "$pct" "$secs_left" "$period" && mark="*"
+        fmt_epoch "$reset_epoch" "$reset_fmt"
+        [ -n "$REPLY" ] && text+="(${REPLY})"
+    fi
+    add_seg $(( ${#mark} + ${#text} )) "${mark:+${HEAT_RED}${mark}}${color}${text}${RESET}"
 }
 
 drop_seg() { # deactivate segment by index (-1 = absent) and its separator
@@ -299,30 +315,14 @@ drop_seg() { # deactivate segment by index (-1 = absent) and its separator
 }
 
 swap_path() { # re-abbreviate the path segment (always index 0) to width $1
-    local new_path
-    new_path=$(abbreviate_path "$path_display" "$1")
-    total=$(( total - seg_lens[0] + ${#new_path} ))
-    seg_lens[0]=${#new_path}
-    seg_texts[0]="${CYAN}${new_path}${RESET}"
+    abbreviate_path "$path_display" "$1"
+    total=$(( total - seg_lens[0] + ${#REPLY} ))
+    seg_lens[0]=${#REPLY}
+    seg_texts[0]="${CYAN}${REPLY}${RESET}"
 }
 
-# Drop the coolest active percentage segment; values at or above HOT_PCT are
-# pinned. Ties resolve toward the later-scanned one, so w drops before h
-# before c. No-op when everything left is hot (the floor accepts overflow).
-drop_coolest_pct() {
-    local i si drop_at=-1 drop_val=999
-    for (( i = 0; i < ${#pct_idxs[@]}; i++ )); do
-        si=${pct_idxs[$i]}
-        [ "${seg_on[$si]}" = 1 ] || continue
-        [ "${pct_vals[$i]}" -lt "$HOT_PCT" ] || continue
-        [ "${pct_vals[$i]}" -le "$drop_val" ] || continue
-        drop_val=${pct_vals[$i]}
-        drop_at=$si
-    done
-    drop_seg "$drop_at"
-}
-
-path_display=$(collapse_home "$cwd")
+collapse_home "$cwd"
+path_display=$REPLY
 add_seg "${#path_display}" "${CYAN}${path_display}${RESET}"
 
 read_git_segment "$cwd"
@@ -334,10 +334,10 @@ fi
 
 # Fable stands out in orange; other models stay in the theme's cyan.
 case "$model" in
-    Fable*) MODEL_COLOR="$HEAT_ORANGE" ;;
-    *)      MODEL_COLOR="$CYAN" ;;
+    Fable*) model_color="$HEAT_ORANGE" ;;
+    *)      model_color="$CYAN" ;;
 esac
-add_seg "${#model}" "${MODEL_COLOR}${model}${RESET}"
+add_seg "${#model}" "${model_color}${model}${RESET}"
 idx_model=$LAST_IDX
 
 # Effort always truncated to 2 chars (lo/me/hi/xh/ma); the color carries it.
@@ -352,8 +352,8 @@ fi
 # Usage (c = context, h = 5-hour limit, w = 7-day limit). Null/absent until
 # the first API response, and h/w only for subscribers — skipped then.
 add_usage_seg "c" "$context_used"
-add_usage_seg "h" "$five_hour" "$five_hour_reset" "%H:%M"
-add_usage_seg "w" "$seven_day" "$seven_day_reset" "%a"
+add_usage_seg "h" "$five_hour" "$five_hour_left" $(( 5 * 3600 )) "$five_hour_reset" "%H:%M"
+add_usage_seg "w" "$seven_day" "$seven_day_left" $(( 7 * 86400 )) "$seven_day_reset" "%a"
 
 # Visible width: vim prefix and its space + brackets + segments + one pipe
 # between each pair.
@@ -365,19 +365,19 @@ done
 
 # Reduction ladder, applied in order until the line fits max_width:
 # path fish-2 -> fish-1 -> short model -> short branch -> drop effort ->
-# model -> percentages coolest-first (hot ones pinned, see HOT_PCT).
-# Overflow is accepted if the floor still doesn't fit.
+# model. Path, branch and the percentages always stay: overflow is accepted
+# if the line still doesn't fit.
 step=0
-while [ "$total" -gt "$max_width" ] && [ "$step" -lt 9 ]; do
+while [ "$total" -gt "$max_width" ]; do
     case "$step" in
         0) swap_path 2 ;;
         1) swap_path 1 ;;
         2)
-            abbrev_model
-            if [ "${#MODEL_SHORT}" -lt "${seg_lens[idx_model]}" ]; then
-                total=$(( total - seg_lens[idx_model] + ${#MODEL_SHORT} ))
-                seg_lens[$idx_model]=${#MODEL_SHORT}
-                seg_texts[$idx_model]="${MODEL_COLOR}${MODEL_SHORT}${RESET}"
+            abbrev_model "$model"
+            if [ "${#REPLY}" -lt "${seg_lens[idx_model]}" ]; then
+                total=$(( total - seg_lens[idx_model] + ${#REPLY} ))
+                seg_lens[$idx_model]=${#REPLY}
+                seg_texts[$idx_model]="${model_color}${REPLY}${RESET}"
             fi
             ;;
         3)
@@ -389,7 +389,7 @@ while [ "$total" -gt "$max_width" ] && [ "$step" -lt 9 ]; do
             ;;
         4) drop_seg "$idx_effort" ;;
         5) drop_seg "$idx_model" ;;
-        6|7|8) drop_coolest_pct ;;
+        *) break ;;
     esac
     step=$(( step + 1 ))
 done

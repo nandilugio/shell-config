@@ -129,30 +129,84 @@ has "c6%" "decimals truncated"
 render "$(mk "$H/dev" "Fable 5" - '"abc"' - -)"
 plain_is '[~/dev|Fable 5]' "non-numeric percentage skipped"
 
-### Reset times on hot h/w windows ##################################
+### Reset times and pace on h/w windows ##############################
 # Epoch 1700000000 under TZ=UTC is 22:13 on a Tuesday; pinning TZ keeps the
-# formatted time/weekday deterministic across machines.
-RL_RESET='"five_hour":{"used_percentage":%s,"resets_at":1700000000},"seven_day":{"used_percentage":%s,"resets_at":1700000000}'
-reset_json() { # <h_pct> <w_pct>
-    printf '{"workspace":{"current_dir":"%s/dev"},"model":{"display_name":"Fable 5"},"rate_limits":{'"$RL_RESET"'}}' \
-        "$H" "$1" "$2"
+# formatted time/weekday deterministic across machines. Being in the past, it
+# also keeps pace out of these cases: a window already over is never ahead.
+reset_json() { # <h_pct> <w_pct> [<h_resets_at> [<w_resets_at>]]
+    printf '{"workspace":{"current_dir":"%s/dev"},"model":{"display_name":"Fable 5"},"rate_limits":{"five_hour":{"used_percentage":%s,"resets_at":%s},"seven_day":{"used_percentage":%s,"resets_at":%s}}}' \
+        "$H" "$1" "${3:-1700000000}" "$2" "${4:-1700000000}"
 }
 
 render "$(reset_json 77 80)" TZ=UTC
-has "h77%(22:13)" "hot h: reset time appended, no space"
-has "w80%(Tue)" "hot w: reset weekday appended"
+has "h77%(22:13)" "colored h: reset time appended, no space"
+hasnt "*" "window over: never ahead of pace"
+has "w80%(Tue)" "colored w: reset weekday appended"
 raw_has "${HEAT_ORANGE}h77%(22:13)${RESET_ESC}" "reset time shares the segment color"
 
-render "$(reset_json 69 69)" TZ=UTC
-plain_is '[~/dev|Fable 5|h69%|w69%]' "below HOT_PCT: no reset shown"
+render "$(reset_json 49 49)" TZ=UTC
+plain_is '[~/dev|Fable 5|h49%|w49%]' "gray and not ahead (window over): no reset, no mark"
+
+render "$(reset_json 50 69)" TZ=UTC
+has "h50%(22:13)" "yellow from 50: reset shown"
+has "w69%(Tue)" "yellow up to 69: reset shown"
 
 render "$(reset_json 70 90)" TZ=UTC
-has "h70%(22:13)" "at HOT_PCT threshold: shown"
-has "w90%(Tue)" "red window: shown"
+has "h70%(22:13)" "orange: reset shown"
+has "w90%(Tue)" "red: reset shown"
 
-# Missing resets_at on a hot window: percentage still renders, no parens.
+# Missing resets_at on a colored window: percentage still renders, no parens.
 render "$(printf '{"workspace":{"current_dir":"%s/dev"},"model":{"display_name":"Fable 5"},"rate_limits":{"five_hour":{"used_percentage":80}}}' "$H")"
-plain_is '[~/dev|Fable 5|h80%]' "hot but no resets_at: bare percentage"
+plain_is '[~/dev|Fable 5|h80%]' "colored but no resets_at: bare percentage"
+
+render "$(reset_json 80 30 '"soon"' '"soon"')"
+plain_is '[~/dev|Fable 5|h80%|w30%]' "non-numeric resets_at: no reset, no mark"
+
+render "$(reset_json 77 80 1700000000.5 1700000000.5)" TZ=UTC
+has "h77%(22:13)|w80%(Tue)" "fractional resets_at: formatted all the same"
+
+# Pace: resets_at placed so a given share of the window has elapsed. The
+# script reads the clock after this does, so its elapsed share can only be
+# larger: a value exactly on pace stays not ahead, whatever the delay.
+NOW=$(date +%s)
+H_LEN=$(( 5 * 3600 ))
+W_LEN=$(( 7 * 86400 ))
+at_elapsed() { # <window_len> <elapsed_pct> -> resets_at
+    echo $(( NOW + $1 * (100 - $2) / 100 ))
+}
+
+render "$(reset_json 60 75 "$(at_elapsed $H_LEN 10)" "$(at_elapsed $W_LEN 10)")"
+raw_has "${HEAT_RED}*${HEAT_YELLOW}h60%(" "ahead and yellow: red mark in front, own color kept"
+raw_has "${HEAT_RED}*${HEAT_ORANGE}w75%(" "ahead and orange: red mark in front, own color kept"
+
+render "$(reset_json 51 61 "$(at_elapsed $H_LEN 50)" "$(at_elapsed $W_LEN 60)")"
+has "|*h51%(" "just ahead of pace: marked"
+has "|*w61%(" "just ahead of pace: marked"
+
+render "$(reset_json 50 60 "$(at_elapsed $H_LEN 50)" "$(at_elapsed $W_LEN 60)")"
+has "|h50%(" "exactly on pace: reset shown, not marked"
+has "|w60%(" "exactly on pace: reset shown, not marked"
+hasnt "*" "exactly on pace: no mark"
+
+render "$(reset_json 49 1 "$(at_elapsed $H_LEN 10)" "$(at_elapsed $W_LEN 0)")"
+plain_is '[~/dev|Fable 5|h49%|w1%]' "ahead but gray: no mark, no reset"
+
+render "$(reset_json 90 90 "$(at_elapsed $H_LEN -1)" "$(at_elapsed $W_LEN -10)")"
+has "|h90%(" "reset further than a window away: reset shown"
+hasnt "*" "reset further than a window away: pace unknown, no mark"
+
+# The mark counts one column: this line is 80 wide with it, so it fits a
+# limit of 80 and shortens at 79.
+X47=$(printf 'x%.0s' {1..47})
+pace_line_json() {
+    printf '{"workspace":{"current_dir":"%s/aaa/bbb/%s"},"model":{"display_name":"Fable 5"},"rate_limits":{"five_hour":{"used_percentage":60,"resets_at":%s}}}' \
+        "$H" "$X47" "$(at_elapsed $H_LEN 20)"
+}
+render "$(pace_line_json)"
+has "[~/aaa/bbb/$X47|Fable 5|*h60%(" "marked line at exactly the limit: untouched"
+width_le 80 "marked line fits"
+render "$(pace_line_json)" CLAUDE_MAX_STATUSLINE_WIDTH=79
+has "~/aa/bb/" "one column less: path shortened"
 
 ### Effort levels ####################################################
 
@@ -264,27 +318,15 @@ new_repo "$H/g4" short-branch
 render "$(mk "$H/g4" "Fable 5" - - - -)"
 has "|short-branch|" "17-char-or-less branch never elided"
 
-### Ladder: danger-ordered percentages ###############################
+### Ladder: percentages always stay ################################
 
-render "$(mk "$H/a/b/c/$X60" "Fable 5" high 6 2 80)"
-has "c6%" "danger: c6 survives"
-has "w80%" "danger: orange w80 survives over cooler values"
-hasnt "h2%" "danger: coolest h2 dropped first"
-width_le 80 "danger case fits"
+render "$(mk "$H/a/b/c/$X90" "Fable 5" high 6 0 1)"
+plain_is "[~/a/b/c/$X90|c6%|h0%|w1%]" "floor: path and every percentage, overflow accepted"
 
-render "$(mk "$H/a/b/c/$X60" "Fable 5" high 6 6 6)"
-has "c6%" "tie: c most precious"
-has "h6%" "tie: h second"
-hasnt "w6%" "tie: w dropped first"
-
-render "$(mk "$H/a/b/c/$X60" "Fable 5" high 95 92 88)"
-has "c95%" "pinned: hot c stays"
-has "h92%" "pinned: hot h stays"
-has "w88%" "pinned: hot w stays"
-width_gt 80 "pinning accepts overflow"
-
-render "$(mk "$H/a/b/c/$X90" "Fable 5" high 6 8 1)"
-plain_is "[~/a/b/c/$X90]" "floor: only path left, overflow accepted"
+render "$(printf '{"workspace":{"current_dir":"%s/a/b/c/%s"},"model":{"display_name":"Fable 5"},"context_window":{"used_percentage":95},"rate_limits":{"five_hour":{"used_percentage":60,"resets_at":%s},"seven_day":{"used_percentage":45,"resets_at":%s}}}' \
+    "$H" "$X90" "$(at_elapsed $H_LEN 20)" "$(at_elapsed $W_LEN 10)")"
+has "[~/a/b/c/$X90|c95%|*h60%(" "floor keeps marks and resets"
+has "|w45%]" "floor keeps gray values"
 
 ### Summary ##########################################################
 
