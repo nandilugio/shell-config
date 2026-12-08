@@ -84,3 +84,9 @@ keybind = super+arrow_up=unbind
 keybind = super+arrow_down=unbind
 keybind = super+shift+arrow_up=unbind
 keybind = super+shift+arrow_down=unbind
+
+#### Clipboard ####
+# No program reads the clipboard through the terminal (OSC 52). tmux already refuses its panes
+# (set-clipboard external); this holds if that ever changes, and for a surface without tmux.
+# Writes stay allowed: tmux's copy mode uses them.
+clipboard-read = deny

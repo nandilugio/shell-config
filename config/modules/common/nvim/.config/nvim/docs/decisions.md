@@ -442,10 +442,15 @@ vim.pack with one that names nothing.
   Neovim's automatic OSC 52 fallback, so over SSH or in a cayo guest a yank
   stays in Neovim (one warning per session). The alternative, an OSC 52
   provider, has two costs: the bundled one queries the terminal on every
-  paste and tmux never answers, so `p` would hang; and a guest writing the
-  host's clipboard is an injection path into a sandbox meant to contain an
-  agent (tmux's `set-clipboard external` already forwards any pane's OSC 52,
-  worth knowing). tmux's copy mode, local to the host, is the bridge.
+  paste and waits 10 s for an answer that never comes, so `p` would hang;
+  and a guest writing the host's clipboard swaps what gets pasted on the
+  host, out of a sandbox meant to contain an agent. Decided 2026-12-08:
+  guests stay out of the clipboard, in both directions. What holds that is
+  tmux's `set-clipboard external` (tmux.conf): tested on 3.8, it drops a
+  pane's OSC 52 writes and queries, while `on` forwards the writes and
+  answers queries with the newest buffer (an earlier version of this note
+  had `external` forwarding; it doesn't). tmux's copy mode, local to the
+  host, is the bridge.
 - The vim module rewritten as the scheme's built-in subset for a box with only
   Vim: offline, no plugins, mirrors keymaps.lua by hand. See its header.
 
