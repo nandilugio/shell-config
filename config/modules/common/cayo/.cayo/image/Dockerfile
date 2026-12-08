@@ -1,7 +1,7 @@
-# ~/.cayo/image/Dockerfile: my layer on cayo-base, for every guest: the shell and the tools the
-# dotfiles expect, stow to link them, and a current nvim. What installs into the home (mise and
+# ~/.cayo/image/Dockerfile: my layer on cayo-image-base, for every guest: the shell and the tools
+# the dotfiles expect, stow to link them, and a current nvim. What installs into the home (mise and
 # its toolchains, nvim's plugins, the agent) is installed from inside the guest.
-FROM cayo-base
+FROM cayo-image-base
 USER root
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
