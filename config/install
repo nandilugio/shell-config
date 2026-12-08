@@ -20,7 +20,10 @@ groups=$(printf '%s\n' "$entries" | cut -d/ -f1 | sort -u)
 # Real directories, never Stow's directory links: where modules of different groups meet (Stow
 # only reshapes links into its own directory) and where tools write next to our files (their
 # state must stay out of the repo, and out of a guest's read-only mount).
+# Only the ones this target's modules put something in: a guest gets no ~/.cayo.
+in_target() { for e in $entries; do [ ! -d "$here/modules/$e/$1" ] || return 0; done; return 1; }
 for d in bin .config .claude .config/opencode .config/lazygit .cayo .cayo/egress; do
+  in_target "$d" || continue
   if [ -L "$HOME/$d" ]; then
     echo "${0##*/}: ~/$d is a symlink; replace it with a real directory first" >&2
     exit 1
