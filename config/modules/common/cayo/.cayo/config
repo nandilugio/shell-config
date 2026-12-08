@@ -6,7 +6,24 @@
 CAYO_DOTFILES=~/.shell-config/config
 CAYO_DOTFILES_MOUNT=/home/cayo/.shell-config/config
 
+# More host paths for cayo-vm-trusted, read-only, space-separated (so none may contain a space):
+# the clean clones that a project's compose file bind-mounts, for example. Restart the VM after
+# changing it.
+#CAYO_VM_MOUNTS="$HOME/src-clean"
+
+# Each VM's size: CPUs, and memory in GiB. These are the defaults. Restart the VM after changing
+# them.
+#CAYO_VM_TRUSTED_CPUS=4
+#CAYO_VM_TRUSTED_MEMORY=8
+#CAYO_VM_HOSTILE_CPUS=2
+#CAYO_VM_HOSTILE_MEMORY=2
+
 # Git identity for guest-init: the name from the host's ~/.gitconfig_host (host-local, README),
 # the email per guest, since it differs by project:
 #   CAYO_INIT_GIT_EMAIL=you@example.com cayo new trusted <project>
 CAYO_INIT_GIT_NAME=$(git config --file ~/.gitconfig_host user.name 2>/dev/null || true)
+
+# Hosts a guest reaches directly instead of through its proxy, comma-separated: a project's HTTP
+# dev services. It is per project, so it usually goes in the environment of `cayo new`:
+#   CAYO_NO_PROXY=app-search cayo new trusted <project>
+#CAYO_NO_PROXY=
