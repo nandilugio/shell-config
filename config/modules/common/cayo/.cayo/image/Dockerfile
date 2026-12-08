@@ -24,6 +24,6 @@ RUN arch=$(uname -m | sed 's/aarch64/arm64/; s/x86_64/x64/') \
     && curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/download/$TREE_SITTER_VERSION/tree-sitter-linux-$arch.gz" \
       | gunzip > /usr/local/bin/tree-sitter && chmod 755 /usr/local/bin/tree-sitter
 
-# penyero's client and relay go here, system-wide, once they exist (github.com/nandilugio/penyero).
+# penyero's client and relay go here, system-wide, once they exist (github.com/nandilugio/morrocoy, penyero/).
 
 USER cayo

@@ -21,7 +21,7 @@ TODO.md                   open items, by module
 
 Targets:
 - `macos`, `linux`: a full workstation.
-- `cayo`: a [cayo](https://github.com/nandilugio/cayo) guest, an isolated workspace for an AI agent. No host tools, terminal or desktop config. The host's side is the `cayo` module, `~/.cayo`: `config` mounts this repository's `config/` read-only into trusted and public guests at the same path, `~/.shell-config/config`; `guest-init` runs `install cayo` there, writes `~/.gitconfig_host` (the name from the host's, the email from `CAYO_INIT_GIT_EMAIL=… cayo new trusted <project>`) and sets up prezto, for which `egress/default.txt` lets every new guest reach `github.com`; `image/Dockerfile` adds what the dotfiles expect (zsh, ripgrep, fd, stow, nvim). Guests never push: the host reviews and pushes from a clean clone. `n.cayo-window` opens a tmux window into a guest.
+- `cayo`: a [cayo](https://github.com/nandilugio/morrocoy/tree/master/cayo) guest, an isolated workspace for an AI agent. No host tools, terminal or desktop config. The host's side is the `cayo` module, `~/.cayo`: `config` mounts this repository's `config/` read-only into trusted and public guests at the same path, `~/.shell-config/config`; `guest-init` runs `install cayo` there, writes `~/.gitconfig_host` (the name from the host's, the email from `CAYO_INIT_GIT_EMAIL=… cayo new trusted <project>`) and sets up prezto, for which `egress/default.txt` lets every new guest reach `github.com`; `image/Dockerfile` adds what the dotfiles expect (zsh, ripgrep, fd, stow, nvim). Guests never push: the host reviews and pushes from a clean clone. `n.cayo-window` opens a tmux window into a guest.
 
 ## Setup
 

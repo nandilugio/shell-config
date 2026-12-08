@@ -1,4 +1,4 @@
-# ~/.cayo/config: settings for cayo (github.com/nandilugio/cayo), a shell file cayo reads on the
+# ~/.cayo/config: settings for cayo (github.com/nandilugio/morrocoy, cayo/), a shell file cayo reads on the
 # host. The guest's side is targets/cayo and ~/.cayo/guest-init.
 
 # The dotfiles: this repository's config/, mounted read-only into trusted and public guests at the
