@@ -27,7 +27,7 @@ The point is to separate what we *measured* from what we *concluded*, and to mak
 - Format for clean diffs: don't hard-wrap lines (one paragraph or list item per line), and prefer lists over tables, one item per line. Use a table only for a genuine multi-column matrix that a list would make hard to read.
 - Note the work state at the end: what is committed, what is pushed, what exists only locally, and what is projected but not yet measured.
 
-**Keep it current as findings land, not in a single pass at the end.** Each time you update it, tell me briefly what changed, and call out explicitly when a retraction invalidates something we had already acted on, since that is the case where a stale ledger does real damage.
+**Keep it current as findings land, not in a single pass at the end.** Each time you update it, tell me briefly what changed, and call out explicitly when a retraction invalidates something we had already acted on, since that is the case where a stale ledger does real damage. Update it unprompted, in the same turn a finding or a decision becomes stable; it is our notes, so it needs no approval of its own. Stable means: measured, or decided after clear agreement, or reported to me and not disputed. What isn't stable yet goes in as an inference or an open question, not a fact.
 
 Put the file somewhere durable rather than a temp dir that gets wiped, and tell me the path. If a ledger for this investigation already exists, update that one instead of starting a new file.
 
