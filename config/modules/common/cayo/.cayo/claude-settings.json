@@ -1,0 +1,14 @@
+{
+  "permissions": { "defaultMode": "auto" },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/claude-statusline.sh",
+    "refreshInterval": 60,
+    "hideVimModeIndicator": true
+  },
+  "alwaysThinkingEnabled": false,
+  "tui": "fullscreen",
+  "editorMode": "vim",
+  "autoCompactEnabled": false,
+  "theme": "auto"
+}
