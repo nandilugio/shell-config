@@ -12,13 +12,15 @@ cfg=$HOME/.shell-config/config
 "$cfg/install" cayo
 
 # Git identity: the name from the host, the email per guest. git refuses to commit without both
-# (useConfigOnly), so a missing email only delays that.
+# (useConfigOnly), so a missing email only delays that. On a re-run (cayo reinit) without the
+# email, the one the guest already has stays.
+email=${CAYO_INIT_GIT_EMAIL:-$(git config --file "$HOME/.gitconfig_host" user.email 2>/dev/null || true)}
 {
   echo '[user]'
   echo "  name = $CAYO_INIT_GIT_NAME"
-  [ -z "${CAYO_INIT_GIT_EMAIL:-}" ] || echo "  email = $CAYO_INIT_GIT_EMAIL"
+  [ -z "$email" ] || echo "  email = $email"
 } > "$HOME/.gitconfig_host"
-[ -n "${CAYO_INIT_GIT_EMAIL:-}" ] \
+[ -n "$email" ] \
   || echo "guest-init: no CAYO_INIT_GIT_EMAIL: add user.email to ~/.gitconfig_host before committing"
 
 # prezto, with .zshenv and .zshrc linked to its runcoms; .zpreztorc comes from the zsh module.
