@@ -1,5 +1,9 @@
 # Shared by every target (macOS, Linux, cayo guests): tools that may be missing are behind checks.
 
+# No repeats in PATH: the first occurrence of an entry stays, so the last line to prepend one
+# decides its place. prezto marks only the array, path; `export PATH=...` goes through the scalar.
+typeset -U PATH path
+
 # Homebrew
 [ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"  # NOTE: You may have already added this to .zprofile or .zshrc already
 #export PATH="/usr/local/sbin:$PATH"
@@ -22,9 +26,6 @@ export PYENV_ROOT="$HOME/.pyenv"
 command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
 command -v pyenv >/dev/null && eval "$(pyenv init -)"
 
-# Pipx
-#PATH=$PATH:~/.local/bin
-
 # AWS ElasticBeanstalk CLI (https://github.com/aws/aws-elastic-beanstalk-cli-setup)
 [ -d ~/.ebcli-virtual-env/executables ] && export PATH=~/.ebcli-virtual-env/executables:$PATH
 
@@ -44,7 +45,7 @@ alias ghce='gh copilot explain'
 # Me
 #export PS1=$PS1$'\n'"%# "  # Newline after prompt for agnoster ohmyzsh theme
 export KEYTIMEOUT=1
-export PATH=~/bin:$PATH
+export PATH=~/bin:~/.local/bin:$PATH  # ~/.local/bin: where tools install themselves (the agent, for one)
 export EDITOR='nvim'
 export VISUAL='nvim'
 setopt HIST_IGNORE_SPACE
