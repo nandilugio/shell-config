@@ -1,11 +1,12 @@
 # ~/.cayo/image/Dockerfile: my layer on cayo-image-base, for every guest: the shell and the tools
-# the dotfiles expect, stow to link them, and a current nvim. What installs into the home (mise and
-# its toolchains, nvim's plugins, the agent) is installed from inside the guest.
+# the dotfiles expect (jq is for the agent's status line), stow to link them, and a current nvim.
+# What installs into the home (mise and its toolchains, nvim's plugins, the agent) is installed
+# from inside the guest.
 FROM cayo-image-base
 USER root
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      zsh less ripgrep fd-find fzf build-essential stow \
+      zsh less ripgrep fd-find fzf build-essential stow jq \
     && rm -rf /var/lib/apt/lists/* \
     && usermod -s /bin/zsh cayo \
     && ln -s /usr/bin/fdfind /usr/local/bin/fd      # Debian's name for it
