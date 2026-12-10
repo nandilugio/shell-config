@@ -44,6 +44,7 @@ State: <where it is, what's next, who it's waiting on and since when>
 - Everything except prio and parking is your reading of the sources; keep it current, it changes when they do.
 - Links cover everything needed to follow the workstream: issues, PRs, ledgers and plans, and the threads and docs where it's discussed. Add them as they become known.
 - Sessions are my work sessions for the workstream, by the name I gave them and the folder they run in. Main is where its work continues, one per piece of work when there are several. Related is a session about something else that holds context still needed here.
+- When an entry collects independent items, such as a review queue, drop an item's links and sessions once it's done; git keeps them.
 - Rewrite the state; don't append to it. Keep what planning decides on: where it stands, what's next and whose move it is, what it waits on and since when, dates promised. Results and the account of what was done stay in what the links point to. A couple of sentences is usually enough. A parked entry has `Parked:` in its place: why, and when to look again (a date or a trigger).
 - Last checked is when the last check of that workstream started, in my local time. Sources are read from then on.
 - When a check can't read a source, it leaves a line under the file's header: `Unread: <source> since <YYYY-MM-DD HH:MM>`, the time that source was last read. The next check reads the source from then and removes the line; a line already there keeps its time.
