@@ -590,7 +590,7 @@ into the command. Leads, partly checked:
 ### 3. A "prepare for compaction" command
 
 **Where:** a new command under `config/modules/common/claude/.claude/commands/`;
-`skills/n-plan-close/SKILL.md` ends with the same operation for its own case.
+`skills/n-plan-cleanup/SKILL.md` ends with the same operation for its own case.
 
 **Why:** Asked for 2026-11-26. I type it by hand in most long sessions: about
 15 times between 2026-09-28 and 2026-11-26 across the hatchet, shell-config
@@ -628,7 +628,7 @@ perhaps.
   partial compaction starts.
 - What it must never put in the `/compact` line: anything sensitive (tokens,
   credentials, personal data); the line goes into the summary as is.
-- Whether `n-plan-close` then calls it instead of carrying its own wording.
+- Whether `n-plan-cleanup` then calls it instead of carrying its own wording.
 
 ---
 
