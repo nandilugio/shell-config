@@ -5,7 +5,7 @@ argument-hint: "[period and/or project, default today]"
 ---
 Let's reconstruct and summarize the work done in past Claude Code sessions, reading them from the local session transcripts.
 
-The transcripts live in `~/.claude/projects/<encoded-project-path>/<session-uuid>.jsonl`. Each directory is one project (its path with `/` replaced by `-`), each file one session, each line one JSON record. Records have a `type` (`user`, `assistant`, …), a `message` with the content, and an ISO 8601 UTC `timestamp`.
+The transcripts live in `~/.claude/projects/<encoded-project-path>/<session-uuid>.jsonl`. Each directory is one project (its path with `/` replaced by `-`), each file one session, each line one JSON record. Records have a `type` (`user`, `assistant`, …), a `message` with the content, and an ISO 8601 UTC `timestamp`. A session's name is the one I gave it, its latest `custom-title` record; use the auto-generated `ai-title` only when there is none, and say so. Name sessions that way, with their full id (a shortened one doesn't work with `claude --resume`), whenever you point me to one.
 
 **Scope.** Default to today. The argument may narrow it by time range (a date, a range, "yesterday", "this week") and/or by project, matched loosely against the encoded directory names. Interpret it sensibly and state the scope you settled on. A session can span days, so select by message timestamp rather than file mtime.
 
