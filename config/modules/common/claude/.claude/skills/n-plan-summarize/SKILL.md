@@ -1,5 +1,5 @@
 ---
-name: n-work-summary
+name: n-plan-summarize
 description: Summarize the work I did, from Claude Code session transcripts and my calendar, for a period (default today) - time breakdown per day and a short account per thread
 argument-hint: "[period and/or project, default today]"
 ---
@@ -27,7 +27,7 @@ Be thorough here: the brevity the output calls for governs what you write, never
 Monday Sep 7:
   2h: phase 0: narrowed scope, reviewed current implementation
   4h: phase 1: review feedback, form layout troubleshooting, rounding drift re-check, summary for the team lead
-  2h: dev env: startup script overhaul, /n-work-summary creation
+  2h: dev env: startup script overhaul, /n-plan-summarize creation
 ```
 
 Follow that shape, not its content. Keep the lines coarse: a handful per day, never one per activity. Group by the strand I would name in conversation, and fold its detours into it: unblocking an environment, chasing a side bug, or answering a question in service of a strand belongs on that strand's line, named among its subjects. Only work I would call a thing of its own gets its own line. Estimate hours from elapsed time between the first and last message of a stretch, not from how much was accomplished or how much text a thread generated; don't bill long idle gaps. Every work line is a multiple of half an hour, never less: round each strand to the nearest half hour and fold anything smaller into the strand it served, but try not to lose work hours overall because of rounding. Meeting lines are the exception: they keep their scheduled length.

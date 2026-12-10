@@ -8,7 +8,7 @@ Read `~/.claude/skills/n-plan/spec.md` and follow it. Then read the issue tracke
 
 Let's bring the tracker up to date with the work I did, usually over a week: **get input, get state, map, plan, approve, persist, validate, index**. Nothing is written to the tracker before I approve the plan. When you mention an issue, say whose it is if it isn't mine.
 
-**Get input.** My summary has one block per day and one line per strand of work, like `5h: imports: dead worker, PROJ-457 PR #481`. The hours and the short comment are what I want logged. I build it from `/n-work-summary` and then edit it: I add work the transcripts don't show and remove what isn't for the company. If I haven't given one, run `/n-work-summary` for my current tracker week (`context.md` says how it runs) unless I name another period, and wait for my edited version.
+**Get input.** My summary has one block per day and one line per strand of work, like `5h: imports: dead worker, PROJ-457 PR #481`. The hours and the short comment are what I want logged. I build it from `/n-plan-summarize` and then edit it: I add work the transcripts don't show and remove what isn't for the company. If I haven't given one, run `/n-plan-summarize` for my current tracker week (`context.md` says how it runs) unless I name another period, and wait for my edited version.
 
 **Get state.** Read-only, before any mapping:
 - What `context.md` lists as the state to gather.
@@ -16,7 +16,7 @@ Let's bring the tracker up to date with the work I did, usually over a week: **g
 - The team's period, in an `untrusted-reader` subagent: what teammates logged and created, returning only what differs from `context.md` or touches my work: new epics or issue types, conventions that changed, meetings logged differently, their issues my work touched.
 - The period's meeting notes, in an `untrusted-reader` subagent: what I reported that matches no summary line or issue. A weak signal: it becomes a question in the plan, never a change.
 
-**Map.** Match each summary line to an issue, by key, PR, branch or a search on the subject, following the rules in `context.md` for where hours go. Don't guess: when the mapping isn't obvious, ask me. When one line covers several issues, propose a split that adds up to that line's hours; if I ask for the split to follow the real time spent, measure it from the transcripts the way `/n-work-summary` does.
+**Map.** Match each summary line to an issue, by key, PR, branch or a search on the subject, following the rules in `context.md` for where hours go. Don't guess: when the mapping isn't obvious, ask me. When one line covers several issues, propose a split that adds up to that line's hours; if I ask for the split to follow the real time spent, measure it from the transcripts the way `/n-plan-summarize` does.
 
 **Plan.** One message with everything that would change, so I approve it in one go. Short lists per category, no tables:
 - New issues: type, epic, title, description and target status.
