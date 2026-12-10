@@ -12,7 +12,7 @@ Check each item and report it as fine or not, with the fix:
 - Workstream entries follow the format in the spec.
 - My user-level instructions have the risky data access protocol and the rule that references are links with a short name.
 - This workplace defines an `untrusted-reader` agent, and its tools are read-only and cover every source in `context.md`.
-- The skills `n-plan`, `n-plan-today`, `n-plan-standup`, `n-plan-tracker`, `n-plan-close` and `n-work-summary` are installed.
+- The skills `n-plan`, `n-plan-today`, `n-plan-update`, `n-plan-standup`, `n-plan-tracker`, `n-plan-close` and `n-work-summary` are installed.
 
 Say what each fix would be. Apply only those inside the planning repo.
 
