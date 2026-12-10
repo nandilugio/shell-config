@@ -1,8 +1,7 @@
 ---
 name: n-plan-update
-description: Record in my planning repo what this work session just did or learned about its workstream
+description: Record in my planning repo what this work session just did or learned about its workstream. Use only when I ask to record or update my workstream there.
 argument-hint: "[what to record, if it isn't obvious]"
-disable-model-invocation: true
 ---
 Read `~/.claude/skills/n-plan/spec.md` for the entry format and how a state is written.
 
