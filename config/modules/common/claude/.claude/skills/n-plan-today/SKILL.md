@@ -24,6 +24,6 @@ Note the time before starting: it becomes the new last checked.
 3. **Parked workstreams**: only check whether their date or trigger has arrived. For those where it has, propose resurfacing, parking again with a new date, or closing.
 4. **Update**: first check each report has a line for every link in its source, and ask its reader for any that's missing. Then update `workstreams.md`, with the new last checked on each workstream you checked, and commit.
 5. **Plan the day**: open with what's new since the last check, then its meetings, then a short ordered list of what to do, by prio and urgency, with what's waiting on me first. Give each item the session to do it in: the one from its entry that fits the work, or a new one and what to start it from. List what I'm waiting on separately. Close with whatever a report named that reached neither an entry nor the plan, and why.
-6. **Propose** what needs my OK: new workstreams, prio changes, tracker changes (new issues, statuses), messages to send. For each open issue of mine that no workstream covers, propose a workstream or say why not. Never hours: those come with the tracker update.
+6. **Propose** what needs my OK: workstreams for work I haven't started, prio changes, tracker changes (new issues, statuses), messages to send. For each open issue of mine that no workstream covers, propose a workstream or say why not. Never hours: those come with the tracker update.
 
 $ARGUMENTS
