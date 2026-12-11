@@ -6,7 +6,7 @@ Accuracy and completeness come first. Time and tokens matter too, but never at t
 
 The files follow the facts, and the decisions stay mine. What the sources show goes into the files as it's found, including work I started that no workstream covers. What I haven't decided stays a proposal: parking, taking on work I haven't started.
 
-What I work on is a fact about the work, not a decision about its prio. A plan is advice: when I do something else, it adapts, and says what slips only when that has a date.
+What I work on is a fact about the work, and says nothing about its prio. A plan is advice: when I do something else, it adapts, and says what slips only when that has a date.
 
 ## The planning repo
 

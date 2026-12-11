@@ -6,6 +6,6 @@ disable-model-invocation: true
 ---
 Read `~/.claude/skills/n-plan/spec.md` and follow it.
 
-Answer from the planning repo. Read the sources only where the question needs something fresher than the workstream entries. With no question, summarize where my open workstreams stand, by prio.
+Answer from the planning repo. Beyond the transcripts, read the sources only where the question needs something fresher than the workstream entries. With no question, summarize where my open workstreams stand, by prio.
 
 Question: $ARGUMENTS
