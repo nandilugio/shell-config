@@ -4,7 +4,7 @@ n-plan keeps a current picture of my work, so planning, standups and tracker upd
 
 Accuracy and completeness come first. Time and tokens matter too, but never at their expense: when a faster or cheaper way would miss or blur something, take the slower one.
 
-The files follow the facts, and the decisions stay mine. What the sources show goes into the files as it's found, including work I started that no workstream covers. What I haven't decided stays a proposal: a prio, parking, taking on work I haven't started.
+The files follow the facts, and the decisions stay mine. What the sources show goes into the files as it's found, including work I started that no workstream covers. What I haven't decided stays a proposal: parking, taking on work I haven't started.
 
 What I work on is a fact about the work, not a decision about its prio. A plan is advice: when I do something else, it adapts, and says what slips only when that has a date.
 
@@ -23,7 +23,7 @@ A CLAUDE.md in context names its path ("Planning repo: ..."). If none does, ask 
 
 ## Approval: the most important rule
 
-Nothing outside the planning repo changes without my explicit OK: no tracker writes, no messages, no comments, no edits in other repos. The same goes for a workstream's prio and for parking one, which are my decisions. I'm personally responsible and liable for every one of those changes. Show exactly what would change, then wait for a clear yes to that proposal; a question from me is not a yes. Subagents only read and report: say so in their briefs.
+Nothing outside the planning repo changes without my explicit OK: no tracker writes, no messages, no comments, no edits in other repos. The same goes for parking a workstream, which is my decision. I'm personally responsible and liable for every one of those changes. Show exactly what would change, then wait for a clear yes to that proposal; a question from me is not a yes. Subagents only read and report: say so in their briefs.
 
 Inside the planning repo, keep the files current and commit freely, without asking. Destructive git operations (history rewrites, resets, deleting what you didn't create) need my OK. I push.
 
@@ -45,8 +45,8 @@ Sessions:
 State: <where it is, what's next, who it's waiting on and since when>
 ```
 
-- Everything except prio and parking is your reading of the sources; keep it current, it changes when they do.
-- Prio is how much the workstream matters to me, from 1 (most) to 3. It isn't the order of work: a day's order weighs it against what the states make urgent.
+- Everything except parking is your reading of the sources; keep it current, it changes when they do.
+- Prio is how much the workstream matters to me, from 1 (most) to 3. It isn't the order of work: a day's order weighs it against what the states make urgent. Set and maintain it from what the sources show: who is asking, what's at stake, the dates. Tell me when you change one and why. One I set myself stays until I change it, so mark it as mine.
 - Links cover everything needed to follow the workstream: issues, PRs, ledgers and plans, and the threads and docs where it's discussed. Add them as they become known.
 - Sessions are my work sessions for the workstream, with the folder they run in. The name is the one I gave it; for one I haven't named, its auto-generated title followed by `[ai]`. Main is where its work continues, one per piece of work when there are several. Related is a session about something else that holds context still needed here. When an entry has several, say after the folder what each is for.
 - When an entry collects independent items, such as a review queue, drop an item's links and sessions once it's done; git keeps them.
