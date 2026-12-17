@@ -6,7 +6,7 @@ Let's run a review cycle on the target change referenced below: repeated rounds 
 
 The cycle only corrects what the target got wrong. No new features, enhancements or refactors originate in it: anything beyond the target's intent becomes a follow-up.
 
-Each round's fixes go into a temporary local round commit, so the next review can target them. When the rounds are done, the round commits are reset away and all the fixes stay as uncommitted changes, which you offer me with the report. Nothing is pushed, and nothing is committed for good until I've approved it.
+Each round's fixes go into a temporary local round commit, so the next review can target them. When the rounds are done, the round commits are reset away and the fixes are committed into the change following a commit plan: right away on a private branch, so I review the result as commits, and only after my OK on one that isn't (private branches and commit plans as my instructions on git define them). Nothing is pushed.
 
 **The target** is one of:
 - a PR number or a branch: the whole change, from its merge-base with its base branch;
@@ -51,25 +51,25 @@ Then make sure you understand the change well enough to judge findings, verify t
 
 **Stop** at the first round from the third on that finds nothing meeting the bar; the first 3 rounds always run, because two runs of the same review find different things. If round 10 still finds issues, stop anyway and report what's open. A small change after the clean round that doesn't alter behaviour (a log line, a report) doesn't need another round. Don't chase diminishing returns.
 
-**Phase 4: Report and offer the fixes.** First reset the round commits away with `git reset <last>`, so all the fixes are uncommitted changes in the checkout you worked in. Then give me, briefly:
+**Phase 4: Report and plan the commits.** First reset the round commits away with `git reset <last>`, so all the fixes are uncommitted changes in the checkout you worked in. Then give me, briefly:
 - **The cycle** in one line: how many rounds ran, broad or narrow, and why it stopped.
 - **The issues**, as finally understood: one list, ranked most to least important, that merges what the rounds reported, since separate findings can turn out to be one issue and fixes can reshape them. Each tagged **[blocking]**, **[worth fixing]** or **[nit]**, with what it was and how it ended: fixed (how, how it's proven, and which original commit the fix belongs to), declined (why), deferred, or waiting on me. Leave out issues that only the cycle's own fixes introduced and then corrected, unless they tell me something.
 - **Where the fixes are**: my checkout, or the worktree with its path.
 - **Follow-ups**: the valuable changes the cycle deliberately left out (pre-existing issues, anything beyond the target's intent, rare cases, cleanups, findings narrow rounds didn't act on), each with its size, risk and value, so they can be prioritized.
 - **A note for the PR**: a few lines on what was intentionally left untouched (pre-existing behaviour, decided trade-offs) and why, so reviewers don't rediscover it. Keep it short.
 - Updated drafts of the PR description and of any review replies the fixes affect.
-- **A commit plan** for what looks most plausible, with what it rests on (whether the commits are on a remote, whether there's a PR and whether it has reviews), precise enough that applying it is mechanical:
-  - the route: fold the fixes into the commits they correct (as fixups, autosquashed from `<start>` with a non-interactive rebase, keeping authors and dates), or add them as new commits on top, grouped so each reads as one change with its reason;
-  - per commit, which fixes go into it, and its message: new, or updated where the fixes changed its claims;
-  - with stacked branches, which branch each fix goes to (the one where its code originates), and how the dependent branches are brought up to date;
-  - any test fix from Phase 2, as its own commit;
-  - if you worked in a worktree, removing it once everything is committed.
+- **A commit plan** for what looks most plausible, as my instructions on git describe it, with what it rests on (whether the branch is private: on a remote or not, whether there's a PR and whether it has reviews). For the cycle in particular:
+  - fixes fold into the commits they correct, autosquashed from `<start>`, unless they read better as their own commits on top;
+  - a commit's message is updated where the fixes changed its claims;
+  - with stacked branches, each fix goes to the branch where its code originates;
+  - any test fix from Phase 2 is its own commit;
+  - if you worked in a worktree, it's removed once everything is committed.
 
-Then wait for my OK on the plan, or my correction, in which case restate the plan before acting. Only that OK starts Phase 5. An adjustment that changes behaviour gets its own verification, and another round if it was large.
+On a private branch, apply the plan at once (Phase 5), and give me the report with the commits it made, ready for my review; corrections from that review are fixups. On a branch that isn't private, wait for my OK on the plan, or my correction, in which case restate the plan before acting; only that OK starts Phase 5. An adjustment that changes behaviour gets its own verification, and another round if it was large.
 
-**Phase 5: Commit.** Apply the approved plan, as corrected if I corrected it. Whatever the plan, these hold:
-- **Before:** restore any tests skipped for the cycle, and note the approved tree: the fixes as I reviewed them, plus any agreed adjustment. Stage files explicitly; nothing else gets in, and the log stays out.
-- **After:** check that the result ends in exactly the approved tree, with no stray files, and that the relevant suite passes at the tip. After a history rewrite, also check that the tests the cycle touched pass at every rewritten commit, and that stacked branches' own changes came through unchanged.
+**Phase 5: Commit.** Apply the plan, as corrected if I corrected it. Whatever the plan, these hold:
+- **Before:** restore any tests skipped for the cycle, and note the tree to commit: the fixes as reported, plus any agreed adjustment. Stage files explicitly; nothing else gets in, and the log stays out.
+- **After:** check that the result ends in exactly that tree, with no stray files, and that the relevant suite passes at the tip. After a history rewrite, also check that the tests the cycle touched pass at every rewritten commit, and that stacked branches' own changes came through unchanged.
 - Don't push, post or publish anything without my OK. When I give it for a rewritten branch, pin the force-push to the remote state you expect to replace.
 
 Prioritize accuracy over speed. If something is ambiguous or can't be determined from the sources available, say so rather than guessing.
