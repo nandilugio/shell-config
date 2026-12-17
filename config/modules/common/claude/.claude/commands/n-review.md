@@ -9,7 +9,7 @@ Let's contextualize and investigate the target code change referenced below.
 
 **Phase 2 — Investigate.** Dive deep into the changes and related code. Understand the involved features and their underlying implementation thoroughly. Make sense of abstraction layers, naming and any patterns in play. Draw on every source available: git history, project and deps documentation, your memories, the issue/PR tracker if relevant, etc.
 
-Be extensive here: this phase is for you, not for the output. Ask me whenever the investigation needs something outside your reach (a query against a production datastore, infrastructure config, env vars, a private dashboard, missing product context, etc.), and do it before producing the output. I can run it for you. Don't substitute a guess.
+Be extensive here: this phase is for you, not for the output. Ask me whenever the investigation needs something outside your reach (a query against a production datastore, infrastructure config, env vars, a private dashboard, missing product context, etc.), and do it before producing the output. I can run it for you. Don't substitute a guess. When the investigation needs several rounds of input from me, report between rounds only what you need next; once the last round is in, give the full output in one piece.
 
 **Phase 3 — Describe**, in two parts.
 

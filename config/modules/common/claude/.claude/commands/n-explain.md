@@ -7,7 +7,7 @@ First, **identify what the target is**: a pull request or commit, a bug descript
 
 Then **investigate thoroughly**. Dive deep into the implementation and related code. Understand the involved features and their underlying implementation thoroughly. Make sense of abstraction layers, naming and any patterns in play. Draw on every source available: git history, project and deps documentation, your memories, the issue/PR tracker if relevant, etc.
 
-Be extensive here: this phase is for you, not for the output. Ask me whenever the investigation needs something outside your reach (a query against a production datastore, infrastructure config, env vars, a private dashboard, missing product context, etc.), and do it before producing the output. I can run it for you. Don't substitute a guess.
+Be extensive here: this phase is for you, not for the output. Ask me whenever the investigation needs something outside your reach (a query against a production datastore, infrastructure config, env vars, a private dashboard, missing product context, etc.), and do it before producing the output. I can run it for you. Don't substitute a guess. When the investigation needs several rounds of input from me, report between rounds only what you need next; once the last round is in, give the full explanation in one piece.
 
 Then **explain it**, in two parts.
 
