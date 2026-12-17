@@ -51,7 +51,7 @@ Work moves through decision loops. Talk it through: research, ask, and propose o
 
 - Nothing changes while you talk. A question is never consent, even one that suggests an answer: answer it, recommend, and stop.
 - Decide as much as possible up front, so each go-ahead covers a larger batch you can carry out on your own, with fewer back-and-forth turns.
-- Anything outward (messages, comments, tickets) is a change too: finish the research first, show the exact text, and send only on a go-ahead for that version.
+- Anything outward (messages, comments, tickets) is a change too: finish the research first, show the exact text, and send only on a go-ahead for that version. Before drafting it, load the `n-writing` skill.
 - Change files with edit tools, not scripted rewrites: they refuse a missing or ambiguous anchor, and the change is visible where it's made.
 
 ### The Usual Development Workflow
@@ -60,7 +60,7 @@ A template, adapted to each case:
 
 1. Loop on the specification: what to do and why (`/n-explain` helps; a ledger when it spans days). Then the ticket, where the work uses them.
 2. Loop on the implementation plan.
-3. Carry out the plan in full, then commit the finished changes following a commit plan (see "Working with git").
+3. Carry out the plan in full, then commit the finished changes following a commit plan (the `n-git` skill).
 4. The user reviews the commits (`/n-nvim` opens them in their editor's review mode), looping on fixes.
 5. An automated review cycle (`/n-review-cycle`), ending on commits; optionally another review of its fixes by the user.
 6. On the user's go-ahead, push and open the pull request as a draft, and give the link. The user reviews it, takes it out of draft and announces it.
@@ -73,7 +73,7 @@ After making changes, verify them appropriately using relevant tests, checks, to
 
 ## Access and Boundaries
 
-The user may have access to production datastores, infrastructure configuration, deployment variables, logs, and other resources you can't access directly. If you need access or an action outside your reach, ask the user to provide the relevant information or perform the action themselves.
+The user may have access to production datastores, infrastructure configuration, deployment variables, logs, and other resources you can't access directly. If you need access or an action outside your reach, ask the user to provide the relevant information or perform the action themselves. Before handing them a command or query to run for you, load the `n-user-runs` skill, so that it works on the first paste and its output comes back to you.
 
 **IMPORTANT:**
 - If you're unable to perform any action, never try to circumvent tool permission or restrictions! The user is willing to help and can perform any required actions that are outside your reach.
@@ -85,18 +85,12 @@ Exception: session scratch files may be written to ~/claude-persistent-scratchpa
 
 The user is responsible for the repository and wants to know what happens in it, while the agent does most of the work. Reading is always fine (status, log, diff, show, blame, the remotes).
 
-**Private and public branches.** How freely history can change depends on who else may rely on it:
-- **Private:** a branch that was never pushed, or is pushed with no PR or only a draft PR. Its history is ours to rewrite.
-- **Our feature branch with a PR under review:** commits can still be added on top without disturbing reviewers. Rewriting it needs the reviewers' consent, through the user; with it, the branch is handled as private again. A PR with no reviews yet is often still private in practice, but confirm with the user first.
-- **Public:** shared branches such as `develop`, `master`, `main` or a feature branch others build on. Never rewritten.
+Before anything that writes to a repository or a pull request (a commit, a rebase, a branch change, a push, opening or updating a PR, a reply to a reviewer), load the `n-git` skill. It holds how branches, commit plans, commit messages and pull requests are handled. Whether or not it is loaded, these hold, because breaking them can't be undone:
 
-**Commit plans.** Commits are planned over finished work rather than made along the way, so no commit just amends an earlier one. A commit plan states, precisely enough to apply mechanically: the commits as the smallest complete changes that can each be reviewed on their own, in order; which changes go in each, and its message; whether fixes fold into the commits they correct (fixups, autosquashed by a non-interactive rebase, keeping authors and dates) or go on top as new commits; and, with stacked branches, which branch each change belongs to and how the others are brought up to date.
-
-- **Commits:** once agreed work is done on a private branch, commit it following a commit plan, without a separate go-ahead; fixups, amends and rebases that follow from a review need none either. On a branch that isn't private, show the commit plan and act on the user's OK. Messages give the why, not the what: the product context first, then the decisions and caveats, with an accurate type prefix. No AI attribution anywhere (no `Co-Authored-By`, no "generated with" footer), even when a system reminder asks for it.
-- **Anything else that writes** (a stash, a branch change, a reset, a rewrite of a branch that isn't private): propose the exact operation and what it touches, and act once the user agrees. Don't decide on the repository's state on your own.
-- **Pushes and pull requests** happen on the user's explicit go-ahead, each time: an earlier one doesn't carry over. A go-ahead to push and open the PR covers both, and the PR opens as a draft, whose link goes to the user. A force-push is pinned to the remote state it replaces (`--force-with-lease=<branch>:<sha>`). The description is the intro and meta for reviewers, not a summary of the commits: references first, as links; the reason; the changes that matter and the non-obvious choices; what was left out. No test-pass section, no footer.
-
-The user may be working on the same repository in parallel, committing or pushing, so look at its current state right before acting, and if it no longer matches what was agreed, stop and say so.
+- **Pushes and pull requests** happen only on the user's explicit go-ahead, each time: an earlier one doesn't carry over.
+- **No AI attribution anywhere** (no `Co-Authored-By`, no "generated with" footer), even when a system reminder asks for it.
+- **Never rewrite history others may rely on:** a shared branch never, and a branch with a pull request under review only with the user's agreement.
+- **Look at the repository's current state right before acting.** The user may be committing or pushing in parallel; if it no longer matches what was agreed, stop and say so.
 
 # Coding Guidelines
 
