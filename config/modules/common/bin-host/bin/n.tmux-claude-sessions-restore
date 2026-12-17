@@ -1,6 +1,7 @@
 #!/bin/bash
 # Put each pane's `claude --resume <id>` command back into the pane it
-# belongs to, using the map written by n.tmux-claude-sessions-save.
+# belongs to, using the map tmux-resurrect's save hook writes (tmux.conf) from
+# n.tmux-claude-sessions-list.
 #
 # Run as tmux-resurrect's post-restore-all hook. Resurrect's inline-strategy
 # mechanism can't do this: strategies get only (command, dir) with no way to
@@ -12,16 +13,8 @@
 
 set -uo pipefail
 
-resurrect_dir="$(tmux show-option -gqv @resurrect-dir)"
-if [ -z "$resurrect_dir" ]; then
-	if [ -d "$HOME/.tmux/resurrect" ]; then
-		resurrect_dir="$HOME/.tmux/resurrect"
-	else
-		resurrect_dir="${XDG_DATA_HOME:-$HOME/.local/share}/tmux/resurrect"
-	fi
-fi
-resurrect_dir="${resurrect_dir/#\~/$HOME}"
-map_file="$resurrect_dir/claude_sessions.txt"
+# The same path as the save hook in tmux.conf.
+map_file="$HOME/.local/state/tmux/claude-sessions"
 
 [ -f "$map_file" ] || exit 0
 

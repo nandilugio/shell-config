@@ -1,0 +1,45 @@
+#!/bin/bash
+# List the Claude Code sessions running in tmux panes, one per line:
+# "<session>:<window>.<pane>\t<session-id>\t<cwd>".
+#
+# Claude records no tty or pid in its transcripts, so the pane->session link
+# only exists while the process is alive. Claude Code keeps a record of each
+# running process, ~/.claude/sessions/<pid>.json, whose sessionId follows
+# /resume and /branch; we take the pid's tty from ps and join to panes on it.
+# The record is Claude Code's own, not a documented interface: if it changes,
+# nothing is listed. Needs jq.
+#
+# tmux-resurrect's save hook (tmux.conf) writes this list to the map that
+# n.tmux-claude-sessions-restore reads, and n.tmux-claude-session-open looks
+# a session's pane up in it.
+#
+# Kept to bash 3.2 (no associative arrays): macOS ships only that.
+
+set -uo pipefail
+
+command -v jq >/dev/null || { echo "$(basename "$0"): needs jq" >&2; exit 1; }
+
+# "<tty> <session-id>" for every live Claude process. A record whose pid is
+# gone, or now another program's (left by a crash), is skipped.
+claude_sessions_by_tty() {
+	local record pid sid tty comm
+	for record in "$HOME"/.claude/sessions/*.json; do
+		[ -f "$record" ] || continue
+		read -r pid sid < <(jq -r '"\(.pid // "") \(.sessionId // "")"' "$record" 2>/dev/null) || continue
+		read -r tty comm < <(ps -p "$pid" -o tty=,comm= 2>/dev/null) || continue
+		[ "${comm##*/}" = claude ] && [ -n "$sid" ] && [ "$tty" != "??" ] || continue
+		printf '%s %s\n' "$tty" "$sid"
+	done
+}
+
+panes="$(tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index}	#{pane_tty}	#{pane_current_path}')" || exit 1
+
+sessions="$(claude_sessions_by_tty)"
+[ -n "$sessions" ] || exit 0
+
+while IFS=$'\t' read -r pane_id pane_tty pane_path; do
+	[ -n "$pane_id" ] || continue
+	sid="$(printf '%s\n' "$sessions" | awk -v t="${pane_tty#/dev/}" '$1 == t { print $2; exit }')"
+	[ -n "$sid" ] || continue
+	printf '%s\t%s\t%s\n' "$pane_id" "$sid" "$pane_path"
+done < <(printf '%s\n' "$panes")
