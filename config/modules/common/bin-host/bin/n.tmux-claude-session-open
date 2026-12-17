@@ -1,0 +1,119 @@
+#!/bin/bash
+# Take me to a Claude Code session in tmux.
+#
+#   n.tmux-claude-session-open <session-id>
+#       Switches to the session's pane if it's running. Otherwise resumes it
+#       in a tmux session named after it, from the folder it belongs to.
+#   n.tmux-claude-session-open --new <name> <folder>
+#       Starts a Claude session called <name> in a tmux session of that name.
+#
+# Keeps to one tmux session per Claude session, sharing its name. A session
+# that's already running is never resumed a second time.
+#
+# Needs jq. Kept to bash 3.2: macOS ships only that.
+
+set -uo pipefail
+
+me="$(basename "$0")"
+
+usage() {
+	echo "usage: $me <session-id>" >&2
+	echo "       $me --new <name> <folder>" >&2
+	exit 1
+}
+
+die() {
+	echo "$me: $*" >&2
+	exit 1
+}
+
+# tmux reads '.' and ':' in a session name as target separators.
+tmux_name() {
+	printf '%s' "$1" | tr '.:' '__'
+}
+
+switch_to() {
+	tmux switch-client -t "$1" 2>/dev/null || echo "no tmux client to switch; attach to it yourself"
+}
+
+# Opens a shell in <folder>, in the tmux session <name> (a new window when
+# that session exists), types <command> there and switches to it. Typed into
+# the shell, not run as the pane's command: the pane then outlives claude, and
+# claude gets the interactive shell's environment.
+open_in_tmux() {
+	local name="$1" folder="$2" command="$3" pane
+	if tmux has-session -t "=$name" 2>/dev/null; then
+		pane="$(tmux new-window -P -F '#{pane_id}' -t "=$name:" -c "$folder")" || die "can't open a window in tmux session '$name'"
+	else
+		pane="$(tmux new-session -d -P -F '#{pane_id}' -s "$name" -c "$folder")" || die "can't create tmux session '$name'"
+	fi
+	tmux send-keys -t "$pane" "$command" C-m
+	switch_to "$pane"
+}
+
+# The pid of the live Claude process on <session-id>, wherever it runs.
+live_pid() {
+	local record pid comm
+	for record in "$HOME"/.claude/sessions/*.json; do
+		[ -f "$record" ] || continue
+		pid="$(jq -r --arg sid "$1" 'select(.sessionId == $sid) | .pid' "$record" 2>/dev/null)"
+		[ -n "$pid" ] || continue
+		comm="$(ps -p "$pid" -o comm= 2>/dev/null)" || continue
+		if [ "${comm##*/}" = claude ]; then
+			echo "$pid"
+			return
+		fi
+	done
+}
+
+command -v jq >/dev/null || die "needs jq"
+
+if [ "${1:-}" = "--new" ]; then
+	[ $# -eq 3 ] || usage
+	name="$2"
+	folder="$3"
+	[ -d "$folder" ] || die "no such folder: $folder"
+	open_in_tmux "$(tmux_name "$name")" "$folder" "claude -n $(printf '%q' "$name")"
+	echo "started '$name' in tmux session '$(tmux_name "$name")'"
+	exit 0
+fi
+
+[ $# -eq 1 ] || usage
+sid="$1"
+[[ "$sid" =~ ^[0-9a-f-]{36}$ ]] || die "not a session id: $sid"
+
+running="$("$(dirname "$0")/n.tmux-claude-sessions-list")" || die "can't list the running sessions (is tmux reachable?)"
+pane="$(printf '%s\n' "$running" | awk -F'\t' -v sid="$sid" '$2 == sid { print $1; exit }')"
+if [ -n "$pane" ]; then
+	switch_to "=$pane"
+	echo "already running, switched to $pane"
+	exit 0
+fi
+
+pid="$(live_pid "$sid")"
+[ -z "$pid" ] || die "already running outside tmux (pid $pid); not resumed again"
+
+transcript="$(find "$HOME/.claude/projects" -name "$sid.jsonl" -print -quit 2>/dev/null)"
+[ -n "$transcript" ] || die "no transcript for session $sid"
+
+# `claude --resume` only finds a session from the folder it belongs to. The
+# transcript's project folder is that path with every character outside
+# [A-Za-z0-9] turned into '-', which can't be reversed, so take the folder the
+# session recorded that encodes to it.
+project="$(basename "$(dirname "$transcript")")"
+folder="$(grep -o '"cwd":"[^"]*"' "$transcript" | sort -u | cut -d'"' -f4 | while IFS= read -r dir; do
+	if [ "$(printf '%s' "$dir" | sed 's/[^A-Za-z0-9]/-/g')" = "$project" ]; then
+		printf '%s\n' "$dir"
+		break
+	fi
+done)"
+[ -n "$folder" ] || die "can't tell which folder session $sid belongs to"
+[ -d "$folder" ] || die "the folder of session $sid is gone: $folder"
+
+# The name I gave it, else the generated one.
+name="$(grep -o '"customTitle":"[^"]*"' "$transcript" | tail -1 | cut -d'"' -f4)"
+[ -n "$name" ] || name="$(grep -o '"aiTitle":"[^"]*"' "$transcript" | tail -1 | cut -d'"' -f4)"
+[ -n "$name" ] || name="claude ${sid%%-*}"
+
+open_in_tmux "$(tmux_name "$name")" "$folder" "claude --resume $sid"
+echo "resumed '$name' in tmux session '$(tmux_name "$name")', from $folder"
