@@ -6,7 +6,7 @@ Let's run a review cycle on the target change referenced below: repeated rounds 
 
 The cycle only corrects what the target got wrong. No new features, enhancements or refactors originate in it: anything beyond the target's intent becomes a follow-up.
 
-Each round's fixes go into a temporary local round commit, so the next review can target them. When the rounds are done, the round commits are reset away and the fixes are committed into the change following a commit plan: right away on a private branch, so I review the result as commits, and only after my OK on one that isn't (private branches and commit plans as my instructions on git define them). Nothing is pushed.
+Each round's fixes go into a temporary local round commit, so the next review can target them. When the rounds are done, the round commits are reset away and the fixes are committed into the change following a commit plan: right away on a private branch, so I review the result as commits, and only after my OK on one that isn't (private branches and commit plans as the `n-git` skill defines them). Nothing is pushed.
 
 **The target** is one of:
 - a PR number or a branch: the whole change, from its merge-base with its base branch;
@@ -58,7 +58,7 @@ Then make sure you understand the change well enough to judge findings, verify t
 - **Follow-ups**: the valuable changes the cycle deliberately left out (pre-existing issues, anything beyond the target's intent, rare cases, cleanups, findings narrow rounds didn't act on), each with its size, risk and value, so they can be prioritized.
 - **A note for the PR**: a few lines on what was intentionally left untouched (pre-existing behaviour, decided trade-offs) and why, so reviewers don't rediscover it. Keep it short.
 - Updated drafts of the PR description and of any review replies the fixes affect.
-- **A commit plan** for what looks most plausible, as my instructions on git describe it, with what it rests on (whether the branch is private: on a remote or not, whether there's a PR and whether it has reviews). For the cycle in particular:
+- **A commit plan** for what looks most plausible, as the `n-git` skill describes it, with what it rests on (whether the branch is private: on a remote or not, whether there's a PR and whether it has reviews). For the cycle in particular:
   - fixes fold into the commits they correct, autosquashed from `<start>`, unless they read better as their own commits on top;
   - a commit's message is updated where the fixes changed its claims;
   - with stacked branches, each fix goes to the branch where its code originates;
