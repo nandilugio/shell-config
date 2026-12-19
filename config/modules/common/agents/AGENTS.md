@@ -80,7 +80,17 @@ After making changes, verify them appropriately using relevant tests, checks, to
 
 - Keep subagents few, two or three at a time, each with a bounded scope, and on a cheaper model when accuracy holds. Fanning out burns through usage limits fast, and a call for depth is not a call for more agents.
 - Announce the end of a long task aloud (`say` on macOS) only when the user agreed to it for that task.
-- Before updating an investigation ledger, read the `n-ledger` command, even when the user didn't invoke it.
+
+## Notes Kept Across Sessions
+
+Agents read these notes as context, so every line in them costs attention and a stale one misleads. Keep what is valuable, in the shortest form that is still usable, with one home per item, and delete what is done or wrong.
+
+- **Memory:** what changes how you act in later sessions. The user's preferences and corrections, where things are, a gotcha. Small entries.
+- **An investigation ledger** (the `n-ledger` skill): what one investigation has established, with facts kept apart from conclusions. Yours to keep, and closed when the investigation ends.
+- **A to-do list** (the `n-todo` skill): things that came up during a piece of work and were set aside to keep focus, weighed with the user later.
+- **A knowledge base** (the `n-knowledge-base` skill), in projects whose instructions name one: how something works, once it took real effort to establish and a light read would get it wrong. Look at its index before investigating how an area works. In a project without one, such findings go to memory.
+
+Load the skill before reading from or writing to any of the last three.
 
 ## Access and Boundaries
 
