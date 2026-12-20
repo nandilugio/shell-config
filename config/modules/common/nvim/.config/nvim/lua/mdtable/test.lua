@@ -887,6 +887,11 @@ check("no padding while typing", drawn_in_mode(buffer(TABLE), "i"), false)
 check("padding in normal mode", drawn_in_mode(buffer(TABLE), "n"), true)
 check("padding in visual mode", drawn_in_mode(buffer(TABLE), "v"), true)
 check("padding in replace mode", drawn_in_mode(buffer(TABLE), "R"), true)
+-- <C-o> from insert runs one Normal command and comes back: still typing. The
+-- arrows are such commands here, so drawing for it flashed the whole buffer
+-- on every line moved. From replace mode it stays drawn, as replace is.
+check("no padding during a command run from insert", drawn_in_mode(buffer(TABLE), "niI"), false)
+check("padding during a command run from replace", drawn_in_mode(buffer(TABLE), "niR"), true)
 
 -- Only the buffer being typed in loses its padding; one shown elsewhere keeps
 -- it, which is why the check is "is this the current buffer".

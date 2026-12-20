@@ -137,7 +137,8 @@ two CommonMark 4.5 rules: a closing fence carries only its marker (so
 ```` ```lua ```` opens a block but never closes one), and a backtick fence's
 info string may not contain a backtick.
 
-**The colours go away while typing** and come back on leaving insert mode.
+**The colours go away while typing** and come back on leaving insert mode; a
+command run from insert with `<C-o>` is still typing.
 Nothing forces this — unlike mdtable's padding, a background colour shifts
 nothing — but one rule across both plugins is easier to hold than two.
 

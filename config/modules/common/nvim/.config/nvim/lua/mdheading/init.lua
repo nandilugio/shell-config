@@ -225,9 +225,12 @@ local function clear(buf)
 end
 
 -- Clearing while typing is consistency with mdtable, not necessity: there the
--- padding must go because it shifts the columns under the cursor.
+-- padding must go because it shifts the columns under the cursor. As there, a
+-- command run from insert with <C-o> ("niI") is still typing.
 local function typing_in(buf)
-  return vim.api.nvim_get_current_buf() == buf and vim.fn.mode():sub(1, 1) == "i"
+  if vim.api.nvim_get_current_buf() ~= buf then return false end
+  local mode = vim.fn.mode(1)
+  return mode:sub(1, 1) == "i" or mode == "niI"
 end
 
 function render(buf)

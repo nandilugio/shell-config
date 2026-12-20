@@ -47,6 +47,7 @@ canonical position. The columns do not move; what sits inside them does.
 
 Padding is not drawn in the buffer you are typing in — it would shift the cursor
 away from the character under it — and returns however you leave insert mode.
+A command run from insert with `<C-o>` is still typing.
 
 ## Install
 

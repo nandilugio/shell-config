@@ -463,9 +463,13 @@ local function clear(buf)
 end
 
 -- Padding must not show while typing: it shifts the columns, so the cursor
--- would sit away from the character under it.
+-- would sit away from the character under it. A command run from insert with
+-- <C-o> ("niI") is still typing: insert comes back by itself, and drawing for
+-- that one command would flash the whole buffer.
 local function typing_in(buf)
-  return vim.api.nvim_get_current_buf() == buf and vim.fn.mode():sub(1, 1) == "i"
+  if vim.api.nvim_get_current_buf() ~= buf then return false end
+  local mode = vim.fn.mode(1)
+  return mode:sub(1, 1) == "i" or mode == "niI"
 end
 
 function render(buf)

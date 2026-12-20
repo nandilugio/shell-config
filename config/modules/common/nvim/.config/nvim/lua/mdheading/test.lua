@@ -257,6 +257,8 @@ end
 check("no colours while typing", drawn_in_mode(buffer("# one"), "i"), false)
 check("colours in normal mode", drawn_in_mode(buffer("# one"), "n"), true)
 check("colours in visual mode", drawn_in_mode(buffer("# one"), "v"), true)
+-- <C-o> from insert runs one Normal command and comes back: still typing.
+check("no colours during a command run from insert", drawn_in_mode(buffer("# one"), "niI"), false)
 
 -- Only the buffer being typed in loses its colours; one shown elsewhere keeps
 -- them, which is why the check is "is this the current buffer".
