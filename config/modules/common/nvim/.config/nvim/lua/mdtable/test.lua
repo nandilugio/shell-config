@@ -885,7 +885,12 @@ end
 
 check("no padding while typing", drawn_in_mode(buffer(TABLE), "i"), false)
 check("padding in normal mode", drawn_in_mode(buffer(TABLE), "n"), true)
-check("padding in visual mode", drawn_in_mode(buffer(TABLE), "v"), true)
+-- A selection is work on the text too: padded, it would cover columns the
+-- buffer does not have. Every kind of Visual, and Select.
+for _, mode in ipairs({ "v", "V", "\22", "s" }) do
+  check(("no padding while selecting (%q)"):format(mode), drawn_in_mode(buffer(TABLE), mode), false)
+end
+check("padding with an operator pending", drawn_in_mode(buffer(TABLE), "no"), true)
 check("padding in replace mode", drawn_in_mode(buffer(TABLE), "R"), true)
 -- <C-o> from insert runs one Normal command and comes back: still typing. The
 -- arrows are such commands here, so drawing for it flashed the whole buffer

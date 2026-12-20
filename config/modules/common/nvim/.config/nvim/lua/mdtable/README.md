@@ -45,9 +45,11 @@ alignment says.
 So `,t` on a table that already looks aligned can still shift text, to its
 canonical position. The columns do not move; what sits inside them does.
 
-Padding is not drawn in the buffer you are typing in — it would shift the cursor
-away from the character under it — and returns however you leave insert mode.
-A command run from insert with `<C-o>` is still typing.
+Padding is not drawn in the buffer you are working on: while typing it would
+shift the cursor away from the character under it, and a selection would cover
+columns the buffer does not have. So not in Insert, Visual or Select mode, nor
+during a command run from insert with `<C-o>`; it returns however you leave
+them.
 
 ## Install
 
@@ -185,8 +187,8 @@ treesitter cannot. What follows:
   hidden text, nor under regex syntax highlighting, which conceals other things.
   `conceallevel` belongs to a window and the padding to the buffer, so a buffer
   shown in two windows at different levels is aligned for one of them. Where
-  'concealcursor' leaves the cursor line raw, as while selecting, that row's
-  pipes shift until it is hidden again.
+  'concealcursor' leaves the cursor line raw with the padding still drawn, as
+  on the command line, that row's pipes shift until it is hidden again.
 - **One inline-padding layer at a time.** Another plugin that pads tables with
   virtual text (render-markdown.nvim) will double it.
 

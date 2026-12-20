@@ -277,3 +277,17 @@ About ten times the plain render; not profiled, likely the markdown_inline trees
 injected per cell. Paid
 once per change, not per redraw (the tick), and real tables are far smaller; left as is.
 
+
+## NOT DRAWN ON TEXT BEING WORKED ON (2026-12-19)
+Was: no padding in insert mode. Two additions, both from use:
+- A command run from insert with <C-o> (mode "niI") counts as insert. The arrows in
+  insert mode are such commands in this config (<C-\><C-o>g<Down>, by screen line), and
+  taking "niI" for the end of typing drew the whole buffer's padding for one frame on
+  every line moved. Only "niI": from replace mode, where padding stays, <C-o> keeps it.
+- Visual and Select mode clear too. Following a selection line by line was weighed and
+  left (a redraw of every table on each line crossed, for a row that cannot line up
+  with its table either way: the columns are sized for the concealed text). Clearing
+  the buffer for the whole selection needs nothing new, puts a blockwise selection on
+  the buffer's own columns, and matches setup/conceal.lua, which shows the source in
+  the same modes. The cost is the view switching on every v; taken to try it.
+ModeChanged is no longer filtered by pattern: render() returns at its state check.

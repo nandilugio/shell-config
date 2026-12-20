@@ -224,19 +224,20 @@ local function clear(buf)
   vim.b[buf].mdheading_tick = nil
 end
 
--- Clearing while typing is consistency with mdtable, not necessity: there the
--- padding must go because it shifts the columns under the cursor. As there, a
--- command run from insert with <C-o> ("niI") is still typing.
-local function typing_in(buf)
+-- Clearing on text being worked on is consistency with mdtable, not
+-- necessity: there the padding must go because it shifts the columns. The
+-- same modes as there: Insert, Visual and Select, and a command run from
+-- insert with <C-o> ("niI").
+local function working_in(buf)
   if vim.api.nvim_get_current_buf() ~= buf then return false end
   local mode = vim.fn.mode(1)
-  return mode:sub(1, 1) == "i" or mode == "niI"
+  return mode == "niI" or ("ivV\22sS\19"):find(mode:sub(1, 1), 1, true) ~= nil
 end
 
 function render(buf)
   buf = buf or vim.api.nvim_get_current_buf()
   if not vim.api.nvim_buf_is_valid(buf) then return end
-  if not vim.b[buf].mdheading_on or typing_in(buf) then return clear(buf) end
+  if not vim.b[buf].mdheading_on or working_in(buf) then return clear(buf) end
 
   local tick = vim.api.nvim_buf_get_changedtick(buf)
   if vim.b[buf].mdheading_tick == tick then return end
@@ -264,10 +265,10 @@ vim.api.nvim_create_autocmd({
   callback = function(ev) render(ev.buf) end,
 })
 
--- ModeChanged rather than InsertLeave alone: none fires for i_CTRL-C.
+-- ModeChanged rather than InsertLeave alone: none fires for i_CTRL-C, and
+-- Visual has no such pair. Every change: the tick check makes it cheap.
 vim.api.nvim_create_autocmd("ModeChanged", {
   group = group,
-  pattern = { "*:i*", "i*:*" },
   callback = function(ev) render(ev.buf) end,
 })
 

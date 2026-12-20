@@ -462,21 +462,23 @@ local function clear(buf)
   vim.b[buf].mdtable_tick = nil
 end
 
--- Padding must not show while typing: it shifts the columns, so the cursor
--- would sit away from the character under it. A command run from insert with
--- <C-o> ("niI") is still typing: insert comes back by itself, and drawing for
--- that one command would flash the whole buffer.
-local function typing_in(buf)
+-- Padding must not show on text being worked on: it shifts the columns, so
+-- while typing the cursor would sit away from the character under it, and a
+-- selection would cover columns the buffer does not have. So not in Insert,
+-- Visual or Select mode. A command run from insert with <C-o> ("niI") counts
+-- too: insert comes back by itself, and drawing for that one command would
+-- flash the whole buffer.
+local function working_in(buf)
   if vim.api.nvim_get_current_buf() ~= buf then return false end
   local mode = vim.fn.mode(1)
-  return mode:sub(1, 1) == "i" or mode == "niI"
+  return mode == "niI" or ("ivV\22sS\19"):find(mode:sub(1, 1), 1, true) ~= nil
 end
 
 function render(buf)
   -- 0 is how OptionSet names the current buffer.
   if not buf or buf == 0 then buf = vim.api.nvim_get_current_buf() end
   if not vim.api.nvim_buf_is_valid(buf) then return end
-  if not vim.b[buf].mdtable_on or typing_in(buf) then return clear(buf) end
+  if not vim.b[buf].mdtable_on or working_in(buf) then return clear(buf) end
 
   local level = level_of(buf)
   local state = state_of(buf, level)
@@ -513,10 +515,11 @@ vim.api.nvim_create_autocmd({
   callback = function(ev) render(ev.buf) end,
 })
 
--- ModeChanged rather than InsertLeave alone: none fires for i_CTRL-C.
+-- ModeChanged rather than InsertLeave alone: none fires for i_CTRL-C, and
+-- Visual has no such pair. Every change, which render() makes cheap: nothing
+-- is drawn again while the state is the same.
 vim.api.nvim_create_autocmd("ModeChanged", {
   group = group,
-  pattern = { "*:i*", "i*:*" },
   callback = function(ev) render(ev.buf) end,
 })
 
@@ -529,6 +532,6 @@ vim.api.nvim_create_autocmd("WinScrolled", {
 
 -- For test.lua, which applies the padding to the text rather than reading a
 -- screen, since `nvim -l` attaches no UI. Not API.
-M._internal = { scan = scan, cells = cells, padding = padding, render = render, typing_in = typing_in }
+M._internal = { scan = scan, cells = cells, padding = padding, render = render }
 
 return M

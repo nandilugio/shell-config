@@ -256,7 +256,11 @@ end
 
 check("no colours while typing", drawn_in_mode(buffer("# one"), "i"), false)
 check("colours in normal mode", drawn_in_mode(buffer("# one"), "n"), true)
-check("colours in visual mode", drawn_in_mode(buffer("# one"), "v"), true)
+-- A selection is work on the text too, as in mdtable: every kind of Visual,
+-- and Select.
+for _, mode in ipairs({ "v", "V", "\22", "s" }) do
+  check(("no colours while selecting (%q)"):format(mode), drawn_in_mode(buffer("# one"), mode), false)
+end
 -- <C-o> from insert runs one Normal command and comes back: still typing.
 check("no colours during a command run from insert", drawn_in_mode(buffer("# one"), "niI"), false)
 

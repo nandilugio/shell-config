@@ -233,3 +233,8 @@ No ctermbg fallback: 256-colour approximations of six close shades are not six
 distinguishable colours. Headless runs report it false because `nvim -l` attaches no UI —
 that is the harness, not the config.
 KEYMAP: <leader>uH (capital, since <leader>uh is inlay hints), alongside <leader>um.
+
+CLEARS ON TEXT BEING WORKED ON (2026-12-19), following mdtable: Insert, Visual and Select
+mode, and a command run from insert with <C-o> ("niI"), which had been drawing the colours
+for one frame on every arrow pressed in insert mode. See mdtable's DESIGN.md, "NOT DRAWN
+ON TEXT BEING WORKED ON".
