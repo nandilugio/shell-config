@@ -1,7 +1,7 @@
 # ~/.cayo/image/Dockerfile: my layer on cayo-image-base, for every guest: the shell and the tools
-# the dotfiles expect (jq is for the agent's status line), stow to link them, and a current nvim.
-# What installs into the home (mise and its toolchains, nvim's plugins, the agent) is installed
-# from inside the guest.
+# the dotfiles expect (jq is for the agent's status line), stow to link them, a current nvim, and uv
+# with a Python. What installs into the home (mise and its toolchains, nvim's plugins, the agent)
+# is installed from inside the guest.
 FROM cayo-image-base
 USER root
 
@@ -24,6 +24,17 @@ ARG TREE_SITTER_VERSION=v0.27.1
 RUN arch=$(uname -m | sed 's/aarch64/arm64/; s/x86_64/x64/') \
     && curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/download/$TREE_SITTER_VERSION/tree-sitter-linux-$arch.gz" \
       | gunzip > /usr/local/bin/tree-sitter && chmod 755 /usr/local/bin/tree-sitter
+
+# uv, and through it a Python, for the Python projects. Release binaries like nvim's. The
+# interpreter is stored outside the home, so it comes from the image and updates with it (the
+# minor version is pinned; a rebuild brings its latest patch). UV_PYTHON_INSTALL_DIR stays set in
+# guests: it is where uv looks for it. Virtualenvs and packages belong to each guest's home.
+ARG UV_VERSION=0.13.15
+ARG PYTHON_VERSION=3.14
+ENV UV_PYTHON_INSTALL_DIR=/opt/uv/python
+RUN curl -fsSL "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-$(uname -m)-unknown-linux-gnu.tar.gz" \
+      | tar -xz -C /usr/local/bin --strip-components=1 \
+    && UV_PYTHON_BIN_DIR=/usr/local/bin uv python install --default "$PYTHON_VERSION"
 
 # penyero's client and relay go here, system-wide, once they exist (github.com/nandilugio/morrocoy, penyero/).
 
