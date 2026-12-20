@@ -44,6 +44,10 @@ silent! set signcolumn=yes
 set cursorline
 silent! set breakindent
 set list listchars=tab:»\ ,trail:·,nbsp:␣
+" Concealable markup hidden for reading; the cursor line shows its source
+" while inserting or selecting. Vim's markdown syntax conceals the emphasis
+" and strikethrough markers; link targets stay.
+if has('conceal') | set conceallevel=2 concealcursor=n | endif
 set splitright splitbelow
 set laststatus=2 ruler
 
@@ -129,6 +133,7 @@ nnoremap <leader>ul :set number!<CR>
 nnoremap <leader>ur :set relativenumber!<CR>
 nnoremap <leader>ub :let &background = &background ==# 'dark' ? 'light' : 'dark'<CR>
 nnoremap <leader>uz :let &foldcolumn = &foldcolumn ? 0 : 1<CR>
+if has('conceal') | nnoremap <leader>uc :let &conceallevel = &conceallevel ? 0 : 2<CR> | endif
 
 " Own: <leader>o
 nnoremap <leader>ox :%s/\s\+$//e<CR>:nohlsearch<CR>:echo "Cleared trailing whitespace"<CR>

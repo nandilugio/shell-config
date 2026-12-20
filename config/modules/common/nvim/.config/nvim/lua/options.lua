@@ -56,6 +56,12 @@ vim.o.showbreak = "↪ "
 vim.o.showmode = false -- the statusline has a mode block
 vim.o.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
+-- Hide what a language's highlighting marks as concealable (markdown's
+-- emphasis markers, link targets and code fences; JSON's quotes): text reads
+-- as it renders. The cursor line hides too while reading, and shows its source
+-- while inserting, selecting or on the command line. <leader>uc toggles.
+vim.o.conceallevel = 2
+vim.o.concealcursor = "n"
 
 -- One border for every float. Without one the text runs into the buffer
 -- behind it and reads as corruption. Hover, signature help, diagnostics,

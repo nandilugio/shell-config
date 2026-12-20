@@ -362,6 +362,9 @@ uw wrap · us spell · ul line numbers · ur relative numbers · ub light/dark
 uh inlay hints
 ud diagnostics written out: cursor line → every line (underlined) → none
 uD diagnostics shown: all → warnings+errors → errors (signs always show all)
+uc conceal: hidden markup (markdown's emphasis, link targets, code fences)
+    on by default; off shows the source. The cursor line shows it anyway
+    while inserting or selecting
 um markdown table alignment (on by default for markdown)
 uH markdown heading colours (on by default for markdown)
 uz fold column (see |cheatsheet-folds|)

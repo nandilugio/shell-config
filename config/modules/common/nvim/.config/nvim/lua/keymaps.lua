@@ -395,6 +395,10 @@ M.maps = {
   -- Capital H because <leader>uh is inlay hints. Both markdown toggles live
   -- under <leader>u: display layers over a file neither one changes.
   { "<leader>uH", function() require("mdheading").toggle() end, desc = "Markdown heading colours" },
+  -- LazyVim's letter for the same toggle. Concealing is on by default
+  -- (options.lua), so this is the way to the source. A number option, so no
+  -- set x!.
+  { "<leader>uc", function() vim.o.conceallevel = vim.o.conceallevel == 0 and 2 or 0 end, desc = "Conceal" },
   -- Off by default. z for the fold commands; a string option, so no set x!.
   {
     "<leader>uz",

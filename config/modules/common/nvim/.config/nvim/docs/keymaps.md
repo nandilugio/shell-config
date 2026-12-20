@@ -144,6 +144,9 @@ All letters below are LazyVim/AstroNvim-identical (the only 7 they agree on).
 | `<leader>ub` | **B**ackground |
 | `<leader>ul` | **L**ine numbers |
 
+One more is LazyVim's: `<leader>uc`, **c**onceal (added 2026-12-19; AstroNvim's key
+for it not checked). Concealing is on by default, so it is the way to the source.
+
 Five more are ours, not shared conventions — there was no letter to borrow.
 The two markdown ones are display layers, on by default, so their toggles are
 the way out when one is in the way. The fold column is the reverse: off until
