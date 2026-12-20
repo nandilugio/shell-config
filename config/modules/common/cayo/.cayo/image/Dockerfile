@@ -1,7 +1,7 @@
 # ~/.cayo/image/Dockerfile: my layer on cayo-image-base, for every guest: the shell and the tools
 # the dotfiles expect (jq is for the agent's status line), stow to link them, a current nvim, and uv
-# with a Python. What installs into the home (mise and its toolchains, nvim's plugins, the agent)
-# is installed from inside the guest.
+# with a Python and nvim's Python language servers. What installs into the home (nvim's plugins,
+# the agent, a project's virtualenv) is installed from inside the guest.
 FROM cayo-image-base
 USER root
 
@@ -35,6 +35,17 @@ ENV UV_PYTHON_INSTALL_DIR=/opt/uv/python
 RUN curl -fsSL "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-$(uname -m)-unknown-linux-gnu.tar.gz" \
       | tar -xz -C /usr/local/bin --strip-components=1 \
     && UV_PYTHON_BIN_DIR=/usr/local/bin uv python install --default "$PYTHON_VERSION"
+
+# nvim's Python language servers, as on the host (uv tool install), but outside the home. Each
+# gets an environment of its own, apart from any project's Python: they read a project, they
+# don't run in it.
+ARG RUFF_VERSION=0.17.4
+ARG BASEDPYRIGHT_VERSION=1.40.2
+RUN UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
+      uv tool install "ruff==$RUFF_VERSION" \
+    && UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
+      uv tool install "basedpyright==$BASEDPYRIGHT_VERSION" \
+    && rm -rf /root/.cache/uv
 
 # penyero's client and relay go here, system-wide, once they exist (github.com/nandilugio/morrocoy, penyero/).
 
