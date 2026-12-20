@@ -1,6 +1,6 @@
 # ~/.cayo/image/Dockerfile: my layer on cayo-image-base, for every guest: the shell and the tools
 # the dotfiles expect (jq is for the agent's status line), stow to link them, a current nvim, and uv
-# with a Python and nvim's Python language servers. What installs into the home (nvim's plugins,
+# with a Python and nvim's language servers (Python, Lua). What installs into the home (nvim's plugins,
 # the agent, a project's virtualenv) is installed from inside the guest.
 FROM cayo-image-base
 USER root
@@ -46,6 +46,20 @@ RUN UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
     && UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin \
       uv tool install "basedpyright==$BASEDPYRIGHT_VERSION" \
     && rm -rf /root/.cache/uv
+
+# lua-language-server, for editing nvim's config in a guest. A release, which runs from its own
+# directory (its scripts sit next to the binary) and by default writes its log and cache there
+# too: the wrapper sends those to the home, since the guest's user can't write here.
+ARG LUA_LS_VERSION=3.19.2
+RUN arch=$(uname -m | sed 's/aarch64/arm64/; s/x86_64/x64/') \
+    && mkdir /opt/lua-language-server \
+    && curl -fsSL "https://github.com/LuaLS/lua-language-server/releases/download/$LUA_LS_VERSION/lua-language-server-$LUA_LS_VERSION-linux-$arch.tar.gz" \
+      | tar -xz -C /opt/lua-language-server \
+    && printf '%s\n' '#!/bin/sh' \
+      'exec /opt/lua-language-server/bin/lua-language-server \' \
+      '  --logpath="$HOME/.cache/lua-language-server/log" \' \
+      '  --metapath="$HOME/.cache/lua-language-server/meta" "$@"' > /usr/local/bin/lua-language-server \
+    && chmod 755 /usr/local/bin/lua-language-server
 
 # penyero's client and relay go here, system-wide, once they exist (github.com/nandilugio/morrocoy, penyero/).
 
