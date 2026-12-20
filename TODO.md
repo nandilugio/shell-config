@@ -7,7 +7,7 @@ are in git history: until 2026-11-16 in each module's own `TODO.md`.
 ## nvim
 
 Paths are relative to `config/modules/common/nvim/.config/nvim/`. Of items
-1-40, all but these eleven are closed: the next is 41.
+1-41, all but these twelve are closed: the next is 42.
 
 ### 14. UPSTREAM BUG — reblame crashes across a rename
 
@@ -472,6 +472,29 @@ remember.
   `<leader>fR`'s picker, without redefining core's `grr`;
 - the cost of false positives on common names, and whether this belongs to
   Ruby only.
+
+---
+
+### 41. Per-filetype settings: FileType autocmds or ftplugins
+
+**Where:** the FileType autocmds in `lua/setup/*.lua` (`git.lua`'s RuboCop,
+`help.lua`'s `q`, `treesitter.lua`'s start); a possible `after/ftplugin/`.
+
+**Why:** Asked for 2026-12-19. Per-filetype settings live in FileType
+autocmds spread across `setup/`, not in `ftplugin/<filetype>.lua` files,
+which is Neovim's own mechanism for them (`:help ftplugin`): a file per
+filetype, run whenever a buffer gets that filetype, with `b:undo_ftplugin`
+cleaning up when it changes. No reason is recorded, and no `after/` or
+`ftplugin/` directory ever existed in the history. It isn't lazy loading: the
+config has none. A guess: the README's layout says behaviour lives in
+`options.lua` plus `setup/`, and an ftplugin directory would be one more
+place to look.
+
+**Do:** Brainstorm with me and decide: keep the autocmds, move per-filetype
+settings to `after/ftplugin/`, or a rule for which goes where. Weigh one
+place per filetype against one place per feature, the undo on a filetype
+change that autocmds don't do, and the README's layout. Record the decision
+in `docs/decisions.md` either way.
 
 ## tmux
 
