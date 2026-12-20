@@ -83,10 +83,9 @@ SPEC GAPS, settled 2026-09-15 by the rule "support it iff it is strict GFM":
   pipeless tables (a | b / --|--)   NO — valid GFM, but the row test would become "any line
                                     with a pipe", which is the false-positive door. Documented:
                                     add the pipes.
-  conceal                           LIMIT — strdisplaywidth() cannot see concealed text, so a
-                                    cell with hidden ** or link targets renders short under
-                                    conceallevel>0. No cheap fix (screenpos() per visible line
-                                    per redraw). Not an issue here: conceallevel is 0.
+  conceal                           MEASURED since 2026-12-19, see "CONCEALED TEXT" below.
+                                    Was a LIMIT: strdisplaywidth() cannot see concealed text,
+                                    and screenpos() per visible line per redraw is too costly.
 
 PERFORMANCE, measured 2026-09-15. Cost scales with table cells, not lines: 10k lines of
 prose + one table renders in 1.3ms; a 2000-row x 3 table in ~10ms (was 12.4: the two
@@ -246,4 +245,35 @@ mean w + 2 - #colons dashes instead of w - #colons, touching every alignment-mar
 deleted; nothing reached the system — ~/.npm/_npx entries are all pre-existing, and
 prettier@3 was reused from an Aug 3 cache. Should have asked first: the standing rule is
 to work only within the project. Next time, ask or use what is already on the machine.)
+
+## CONCEALED TEXT IS MEASURED (2026-12-19)
+The config now conceals by default (conceallevel 2, concealcursor n): reading is the
+default, the source comes back on <leader>uc and on lines being edited. The conceal row
+in the limits above had said "Not an issue here: conceallevel is 0"; that stopped
+holding, and a cell with **bold** or a link rendered short.
+render subtracts what is hidden from each cell before measuring; align() does not, since
+it pads the file. What is hidden is read from the same treesitter "highlights" queries,
+with the same metadata key (`conceal`, on the match or the capture), that Neovim's
+highlighter reads (runtime/lua/vim/treesitter/highlighter.lua), only over the table's
+rows (LanguageTree:parse with a range), and only where that highlighter runs: regex
+syntax conceals other things. Each range is the CAPTURE's, vim.treesitter.get_range()
+with its metadata, as the highlighter takes it, not the node's: nvim-treesitter hides an
+escape's backslash alone through #offset!, and counting the node made a row with \| or
+\* stick out by one column per escape. Found on a real screen: the suite then read whichever
+queries the machine found first, and Neovim's bundled ones don't conceal escapes. The
+tests now set their own inline query.
+Level 2 counts each replacement's width (&amp; shows "&"), level 3 none; level 1, one
+character per run of hidden text, is not measured.
+The level belongs to a window and the marks to the buffer: render uses the current
+window's level when it shows the buffer, else the first window showing it, and the level
+is part of b:mdtable_tick, so changing it (OptionSet) re-renders. Found writing the
+test: OptionSet passes buffer 0 for the current one, which render now resolves.
+Considered and left: screenpos() per cell (the old reason against: a screen query per
+visible line per redraw). Option 3 of the halves section above (conceal the author's
+whitespace and repad) stays rejected: it would make render depend on the level.
+COST, measured warm, best of 5, every cell holding bold, a link or code:
+  20 rows 0.1 -> 0.5 ms · 200 rows 0.7 -> 5.0 ms · 2000 rows 6.6 -> 62 ms
+About ten times the plain render; not profiled, likely the markdown_inline trees, one
+injected per cell. Paid
+once per change, not per redraw (the tick), and real tables are far smaller; left as is.
 

@@ -896,6 +896,116 @@ check("another buffer keeps its padding while one is in insert", (function()
   return drawn_in_mode(other, "i")
 end)(), true)
 
+-- ── Concealed text ──────────────────────────────────────────────────────────
+-- With 'conceallevel' 2, treesitter hides markup, and a cell holding some must
+-- be padded for what is left on screen. What is hidden is written out here by
+-- hand, not read from the queries render reads, so the check does not share
+-- its mistakes.
+
+-- Neovim bundles the markdown parsers. language.add() returns nil, not an
+-- error, for one it can't find.
+local function has_parser(lang)
+  local ok, added = pcall(vim.treesitter.language.add, lang)
+  return ok and added == true
+end
+local have_parsers = has_parser("markdown") and has_parser("markdown_inline")
+
+-- The inline query is set here, not read from the machine: Neovim's bundled
+-- one and nvim-treesitter's conceal different things (only the latter hides an
+-- escape's backslash), and which one a machine finds first depends on its
+-- runtimepath. These are nvim-treesitter's patterns for what CONCEALED holds.
+if have_parsers then
+  vim.treesitter.query.set("markdown_inline", "highlights", [==[
+((backslash_escape) @conceal
+  (#offset! @conceal 0 0 0 -1)
+  (#set! conceal ""))
+([(code_span_delimiter) (emphasis_delimiter)] @conceal
+  (#set! conceal ""))
+(inline_link ["[" "]" "(" (link_destination) ")"] @markup.link
+  (#set! conceal ""))
+((entity_reference) @character.special
+  (#eq? @character.special "&amp;")
+  (#set! conceal "&"))
+]==])
+end
+
+-- A drawn line as level 2 shows it: markers, link targets, entities and an
+-- escape's backslash gone. An escaped pipe becomes "!", one column that
+-- pipes() won't count.
+local function shown(line)
+  return (
+    line
+      :gsub("\\|", "!")
+      :gsub("%*%*", "")
+      :gsub("\\(%p)", "%1")
+      :gsub("`", "")
+      :gsub("%[(.-)%]%(.-%)", "%1")
+      :gsub("&amp;", "&")
+  )
+end
+
+local CONCEALED = [[
+| name | where |
+|---|---|
+| **bold** | [docs](https://example.com/a/long/path) |
+| `code` | &amp; |
+| a \| b | star \* x |
+| plain | plain |]]
+
+local function concealed_buffer(level, highlight)
+  local buf = buffer(CONCEALED)
+  if highlight then vim.treesitter.start(buf, "markdown") end
+  vim.wo.conceallevel = level
+  md._internal.render(buf)
+  return buf
+end
+
+-- As written: everything on screen, the escaped pipe still two columns.
+local function written(line)
+  return (line:gsub("\\|", "\\!"))
+end
+
+-- True when every row of `buf`, as drawn and seen through `view`, has its
+-- pipes where the first does.
+local function aligned_as(view, buf)
+  local first
+  for _, line in ipairs(drawn(buf)) do
+    local p = pipes(view(line))
+    first = first or p
+    if p ~= first then return false end
+  end
+  return true
+end
+
+if not have_parsers then
+  io.write("SKIP  concealed text: the markdown parsers are not installed\n")
+else
+  check("concealed markup: aligned as shown", aligned_as(shown, concealed_buffer(2, true)), true)
+  check("level 0: aligned as written", aligned_as(written, concealed_buffer(0, true)), true)
+  -- Regex syntax hides other things, so nothing is subtracted without the
+  -- treesitter highlighter.
+  check("no treesitter highlighter: aligned as written", aligned_as(written, concealed_buffer(2, false)), true)
+
+  -- From 0 to 2 and not back: a render left over from level 0 would pass a
+  -- check at level 0.
+  check("a level change re-renders", (function()
+    local buf = concealed_buffer(0, true)
+    vim.wo.conceallevel = 2 -- through OptionSet alone, as <leader>uc does
+    return aligned_as(shown, buf)
+  end)(), true)
+
+  -- align() pads the file, so it measures what is written.
+  check("align ignores conceal", (function()
+    local buf = concealed_buffer(2, true)
+    vim.api.nvim_win_set_cursor(0, { 1, 0 })
+    md.align()
+    vim.wo.conceallevel = 0
+    md.disable(buf)
+    return aligned_as(written, buf)
+  end)(), true)
+  vim.wo.conceallevel = 0
+end
+
 -- ── Report ──────────────────────────────────────────────────────────────────
 
 io.write(("\n%d passed, %d failed\n"):format(passed, failed))

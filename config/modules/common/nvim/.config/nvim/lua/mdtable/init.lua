@@ -123,12 +123,69 @@ local function content_width(text)
   return vim.api.nvim_strwidth((vim.trim(text):gsub("\t", " ")))
 end
 
+-- ── Concealed text ──────────────────────────────────────────────────────────
+
+-- What 'conceallevel' hides is not on screen, so render must not count it: a
+-- cell with **bold** or a link would otherwise come out short. Returns, per
+-- 1-based line of first..last, the concealed byte ranges as { from, stop, shown }:
+-- 0-based, stop exclusive, `shown` the width of what replaces them.
+--
+-- Read from the same treesitter queries, with the same metadata, as Neovim's
+-- highlighter, which is what does the hiding. So only where that highlighter
+-- runs: regex syntax conceals other things, and is not measured. Level 1, one
+-- character per run of hidden text, is not measured either.
+local function concealed(buf, first, last, level)
+  local out = {}
+  if level < 2 or not vim.treesitter.highlighter.active[buf] then return out end
+  local parser = vim.treesitter.get_parser(buf, nil, { error = false })
+  if not parser then return out end
+  parser:parse({ first - 1, last })
+
+  local seen = {}
+  parser:for_each_tree(function(tree, ltree)
+    local top, _, bottom = tree:root():range()
+    if bottom < first - 1 or top > last - 1 then return end
+    local query = vim.treesitter.query.get(ltree:lang(), "highlights")
+    if not query then return end
+    for id, node, meta in query:iter_captures(tree:root(), buf, first - 1, last) do
+      local text = meta.conceal or meta[id] and meta[id].conceal
+      if text then
+        -- The capture's range, as the highlighter takes it, not the node's: a
+        -- query can narrow it (#offset!), as for an escape, where only the
+        -- backslash is hidden.
+        local range = vim.treesitter.get_range(node, buf, meta[id])
+        local row, from, end_row, stop = range[1], range[2], range[4], range[5]
+        local key = row .. ":" .. from .. ":" .. stop
+        if row == end_row and not seen[key] then
+          seen[key] = true
+          local lnum = row + 1
+          out[lnum] = out[lnum] or {}
+          table.insert(out[lnum], { from, stop, level == 3 and 0 or vim.api.nvim_strwidth(text) })
+        end
+      end
+    end
+  end)
+  return out
+end
+
+-- How many columns of a cell's text are hidden, from the ranges of its line.
+local function hidden_in(cell, line, ranges)
+  local n = 0
+  for _, r in ipairs(ranges or {}) do
+    if r[1] >= cell.from - 1 and r[2] <= cell.stop - 1 then
+      n = n + vim.api.nvim_strwidth(line:sub(r[1] + 1, r[2])) - r[3]
+    end
+  end
+  return n
+end
+
 -- ── Finding tables ──────────────────────────────────────────────────────────
 
 -- The lines first..last all start with a pipe; returns a table if they form
 -- one, else nil. Everything 1-based and inclusive; rows[lnum] holds that line's
--- cells.
-local function table_at(lines, first, last, ts)
+-- cells. `hide(first, last)`, render's only, gives what is concealed on those
+-- lines (see concealed()); align() measures the file as written.
+local function table_at(lines, first, last, ts, hide)
   if last == first then return nil end
   local rows = {}
   for n = first, last do rows[n] = cells(lines[n]) end
@@ -141,6 +198,7 @@ local function table_at(lines, first, last, ts)
   for _, cell in ipairs(rows[sep]) do
     if not is_delimiter(cell) then return nil end
   end
+  local hidden = hide and hide(first, last) or {}
 
   -- Never narrower than a cell already occupies, since render can only add. The
   -- separator counts only for what it occupies, and every column needs three
@@ -158,8 +216,9 @@ local function table_at(lines, first, last, ts)
     for n = first, last do
       local cell = rows[n][col]
       if cell then
-        cell.occupied = width(cell.text, at[n], ts)
-        cell.content = n ~= sep and content_width(cell.text) or 0
+        cell.hidden = hidden_in(cell, lines[n], hidden[n])
+        cell.occupied = width(cell.text, at[n], ts) - cell.hidden
+        cell.content = n ~= sep and content_width(cell.text) - cell.hidden or 0
         w = math.max(w, cell.content, cell.occupied - 2)
       end
     end
@@ -181,7 +240,7 @@ end
 -- Every table in `lines`. Runs of consecutive rows are candidates; table_at()
 -- decides. Fenced blocks are skipped whole — the one thing a line scan would
 -- otherwise get wrong that a parser would not.
-local function scan(lines, ts)
+local function scan(lines, ts, hide)
   ts = ts or vim.bo.tabstop
   local tables, fence, i = {}, nil, 1
   while i <= #lines do
@@ -196,7 +255,7 @@ local function scan(lines, ts)
     elseif is_row(lines[i]) then
       local first = i
       while i <= #lines and is_row(lines[i]) do i = i + 1 end
-      local t = table_at(lines, first, i - 1, ts)
+      local t = table_at(lines, first, i - 1, ts, hide)
       if t then tables[#tables + 1] = t end
     else
       i = i + 1
@@ -247,7 +306,7 @@ local function padding(t, lnum)
 
       -- Measured with `before` in place, not from cell.occupied: padding ahead
       -- of the text moves any tab inside it.
-      local after = w + 2 - width((" "):rep(before) .. cell.text, at, t.tabstop)
+      local after = w + 2 - width((" "):rep(before) .. cell.text, at, t.tabstop) + cell.hidden
       if after > 0 then out[#out + 1] = { cell.stop - 1, (" "):rep(after) } end
     end
 
@@ -382,10 +441,19 @@ vim.api.nvim_create_user_command("MdTableAlign", function() M.align() end, {
 -- The cost of storing is that every event which can stale a mark must be
 -- caught. Each one below was a bug.
 
--- Everything a render depends on. 'tabstop' is the only option that changes a
--- width, now that measuring is by nvim_strwidth rather than against a window.
-local function state_of(buf)
-  return vim.api.nvim_buf_get_changedtick(buf) .. "\0" .. vim.bo[buf].tabstop
+-- 'conceallevel' belongs to a window, the marks to the buffer: the current
+-- window's level when it shows the buffer, else the first one showing it. Two
+-- windows on one buffer with different levels can't both be aligned.
+local function level_of(buf)
+  local win = vim.api.nvim_get_current_buf() == buf and 0 or vim.fn.bufwinid(buf)
+  return win == -1 and 0 or vim.wo[win].conceallevel
+end
+
+-- Everything a render depends on: the text, 'tabstop' (the only option that
+-- changes a width, now that measuring is by nvim_strwidth rather than against
+-- a window) and how much is concealed.
+local function state_of(buf, level)
+  return vim.api.nvim_buf_get_changedtick(buf) .. "\0" .. vim.bo[buf].tabstop .. "\0" .. level
 end
 
 local function clear(buf)
@@ -401,17 +469,20 @@ local function typing_in(buf)
 end
 
 function render(buf)
-  buf = buf or vim.api.nvim_get_current_buf()
+  -- 0 is how OptionSet names the current buffer.
+  if not buf or buf == 0 then buf = vim.api.nvim_get_current_buf() end
   if not vim.api.nvim_buf_is_valid(buf) then return end
   if not vim.b[buf].mdtable_on or typing_in(buf) then return clear(buf) end
 
-  local state = state_of(buf)
+  local level = level_of(buf)
+  local state = state_of(buf, level)
   if vim.b[buf].mdtable_tick == state then return end
   vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
 
   -- The buffer's own 'tabstop': a render can be triggered from anywhere.
   local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-  for _, t in ipairs(scan(lines, vim.bo[buf].tabstop)) do
+  local hide = function(first, last) return concealed(buf, first, last, level) end
+  for _, t in ipairs(scan(lines, vim.bo[buf].tabstop, hide)) do
     for lnum = t.first, t.last do
       for _, p in ipairs(padding(t, lnum)) do
         vim.api.nvim_buf_set_extmark(buf, ns, lnum - 1, p[1], {

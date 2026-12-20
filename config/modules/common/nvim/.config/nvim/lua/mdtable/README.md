@@ -25,8 +25,9 @@ The file on disk is unchanged. Only the spaces the columns need are added: no
 borders, no icons, no concealed syntax, nothing a correctly padded file would
 not already contain.
 
-Pure Lua, no dependencies, no treesitter. Neovim 0.10 or later (inline virtual
-text).
+Pure Lua, no dependencies, no treesitter needed: where treesitter highlights a
+buffer, its queries are read only to measure what they conceal. Neovim 0.10 or
+later (inline virtual text).
 
 ## Two halves
 
@@ -177,9 +178,14 @@ treesitter cannot. What follows:
   `|---|---|` further down is an ordinary row whose cells contain `---`, which
   is how GitHub shows it too. Grid borders (`+---+---+`) are not markdown.
 - **Two tables written with no blank line between them** are one run of rows.
-- **Concealed text is measured at full width.** With `conceallevel` above zero
-  and treesitter hiding `**` or link targets, such a cell renders short and its
-  pipe lands early. No cheap way to know a concealed width.
+- **Concealed text is measured where treesitter conceals it**, at
+  `conceallevel` 2 or 3: a cell with `**` or a link target hidden is padded for
+  what is left on screen. Not at level 1, which leaves one character per run of
+  hidden text, nor under regex syntax highlighting, which conceals other things.
+  `conceallevel` belongs to a window and the padding to the buffer, so a buffer
+  shown in two windows at different levels is aligned for one of them. Where
+  'concealcursor' leaves the cursor line raw, as while selecting, that row's
+  pipes shift until it is hidden again.
 - **One inline-padding layer at a time.** Another plugin that pads tables with
   virtual text (render-markdown.nvim) will double it.
 
