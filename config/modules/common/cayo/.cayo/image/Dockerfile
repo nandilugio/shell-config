@@ -6,7 +6,7 @@ FROM cayo-image-base
 USER root
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      zsh less ripgrep fd-find fzf build-essential stow jq \
+      zsh less ripgrep fd-find fzf build-essential stow jq unzip \
     && rm -rf /var/lib/apt/lists/* \
     && usermod -s /bin/zsh cayo \
     && ln -s /usr/bin/fdfind /usr/local/bin/fd      # Debian's name for it
