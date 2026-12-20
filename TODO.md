@@ -582,7 +582,8 @@ under Access and Boundaries).
 
 ### 2. n-nvim: act freely while I'm elsewhere, ask while I'm in nvim
 
-**Where:** `config/modules/common/claude/.claude/commands/n-nvim.md`.
+**Where:** `config/modules/common/claude/.claude/skills/n-nvim/SKILL.md`,
+"Their editor".
 
 **Why:** Asked for 2026-11-26. The agent drives the session's nvim over its
 socket while I may be using that same nvim. When I'm not looking at it, it
@@ -592,8 +593,12 @@ ask instead, in a way that doesn't break its train of thought. How is to be
 brainstormed; one idea is Claude Code's structured question with options,
 rather than stopping on a free-text reply.
 
+The skill has the cheap half since 2026-12-19: before changing what I see
+it reads `mode(1)` and the unsaved buffers, and asks when I'm typing or in a
+prompt. Whether I'm looking at nvim at all is still not checked.
+
 **Do:** Define "focused" and how the agent checks it, then write the rule
-into the command. Leads, partly checked:
+into the skill. Leads, partly checked:
 
 - tmux: the pane holding nvim is found by matching nvim's tty
   (`--remote-expr` on `nvim_get_api_info` / `getpid()`, then `ps`) against
