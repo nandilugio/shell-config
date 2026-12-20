@@ -550,27 +550,39 @@ made to build on one another:
   markdown by default would misread pasted logs, JSON or SQL (_ and * as
   emphasis, # as a heading, pipes as a table), and no other editor does it.
 
-### Conceal on by default (2026-12-19) — options.lua, <leader>uc
+### Conceal on by default (2026-12-19) — setup/conceal.lua, <leader>uc
 - Reopens "concealment was never the gap" (render-markdown, above): it became
   one for reading, plans and notes reviewed in this editor. Reading is the
   default and the source comes back on demand.
 - Plain options, globally, as Neovim works: 'conceallevel' 2 and
-  'concealcursor' "n", so the cursor line hides too while reading and shows its
-  source while inserting, selecting or on the command line (with 'incsearch',
-  the line a search lands on). Global rather than markdown-only, which would
-  need a FileType autocmd: what else conceals here is JSON's quotes, accepted.
-  Help files set their own ("nc"), from Neovim's ftplugin.
+  'concealcursor' "n", so the cursor line hides too while reading, and shows
+  its source on the command line (with 'incsearch', the line a search lands
+  on). Global rather than markdown-only, which would need a FileType autocmd:
+  what else conceals here is JSON's quotes, accepted. Help files set their own
+  ("nc"), from Neovim's ftplugin.
+- THE SOURCE WHILE WORKING ON THE TEXT: in Insert, Visual and Select mode, and
+  during a command run from insert with <C-o>, the window shows everything
+  and gets its level back afterwards. 'concealcursor' could only bring back
+  the cursor line (or, in Visual, the selection), which left one view for
+  reading and a mix of two for working. One rule with the markdown layers
+  now: mdtable and mdheading clear in the same modes, so Normal mode is the
+  reading view and those are the source. Costs taken to try it: the view
+  switches on every v, and a mapping passing through Visual would flash.
+- A module, not lines in options.lua: it keeps a level per window
+  (w:conceal_reading) and has cases worth a test (i_CTRL-C, turned off first,
+  a window split or entered while inserting). The two options moved in with
+  it, as 'whichwrap' lives in setup/training.lua.
 - <leader>uc flips the current window between 0 and 2, as LazyVim's toggle does;
-  no state of ours. Per window like every other toggle here: the markdown
-  layers toggle per buffer, none globally.
+  the toggle itself keeps nothing. Per window like every other toggle here:
+  the markdown layers toggle per buffer, none globally.
 - mdtable now measures concealed text (lua/mdtable/DESIGN.md, "CONCEALED TEXT"),
   or tables with bold or links would misalign by default.
 - Known and accepted, seen on a real screen:
-  - A code block's fence lines are not drawn at all (the queries' conceal_lines),
-    with the cursor on them too, and a pending operator counts as Normal mode.
-    So the cursor can sit on a line that isn't shown, and dd there deletes it
-    unseen. 'concealcursor' "" would show it, with the cursor line's text
-    shifting on every move.
+  - A code block's fence lines are not drawn at all in the reading view (the
+    queries' conceal_lines), with the cursor on them too, and a pending
+    operator counts as Normal mode. So the cursor can sit on a line that isn't
+    shown, and dd there deletes it unseen. They show while inserting or
+    selecting.
   - 'wrap' breaks lines by their full text: one with a long hidden link target
     wraps early and leaves a short row. Neovim's, no option for it.
   - JSON reads without its quotes, so "1" and 1, "true" and true differ only in

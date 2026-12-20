@@ -23,6 +23,7 @@ require("options")
 require("plugins")
 
 require("setup.autosave")
+require("setup.conceal") -- before the markdown layers: they redraw on the level it sets
 require("setup.diagnostics")
 require("setup.statusline")
 require("setup.winbar")
