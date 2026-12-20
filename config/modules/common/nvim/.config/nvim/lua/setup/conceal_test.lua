@@ -98,5 +98,28 @@ check("a window entered keeps its own level", { level(first), level(second) }, {
 
 vim.fn.mode = real_mode
 
+-- ── Whole lines stay ────────────────────────────────────────────────────────
+-- Markdown's queries hide a code block's fence lines altogether. Asked of the
+-- query as the highlighter asks it: no capture may still carry conceal_lines.
+
+local function hides_lines(buf)
+  local tree = vim.treesitter.get_parser(buf, "markdown"):parse()[1]
+  local query = vim.treesitter.query.get("markdown", "highlights")
+  for id, _, meta in query:iter_captures(tree:root(), buf) do
+    if meta.conceal_lines or meta[id] and meta[id].conceal_lines then return true end
+  end
+  return false
+end
+
+local ok, added = pcall(vim.treesitter.language.add, "markdown")
+if not (ok and added) then
+  io.write("SKIP  whole lines stay: no markdown parser\n")
+else
+  vim.cmd("silent! only! | enew!")
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "text", "", "```lua", "print(1)", "```", "", "more" })
+  vim.bo.filetype = "markdown"
+  check("a code block's fence lines are not hidden", hides_lines(0), false)
+end
+
 io.write(("%d passed, %d failed\n"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

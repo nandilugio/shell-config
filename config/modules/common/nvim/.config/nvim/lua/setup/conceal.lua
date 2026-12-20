@@ -1,8 +1,8 @@
 -- Conceal: text reads as it renders, and shows its source while worked on.
 --
 -- What a language's highlighting marks as concealable is hidden (markdown's
--- emphasis markers, link targets and code fences; JSON's quotes). <leader>uc
--- toggles it for a window.
+-- emphasis markers and link targets; JSON's quotes). <leader>uc toggles it
+-- for a window. Whole lines are never hidden: see keep_lines().
 --
 -- 'concealcursor' can only bring back the cursor line, so the window does it:
 -- in Insert, Visual and Select mode it shows everything, and gets its level
@@ -57,12 +57,45 @@ function M.update(entered)
   end
 end
 
+local group = vim.api.nvim_create_augroup("conceal", { clear = true })
+
 -- ModeChanged rather than InsertEnter and InsertLeave: none fires for
 -- i_CTRL-C, and Visual has no such pair. WinEnter for a window entered while
 -- still in insert mode.
 vim.api.nvim_create_autocmd({ "ModeChanged", "WinEnter" }, {
-  group = vim.api.nvim_create_augroup("conceal", { clear = true }),
+  group = group,
   callback = function(ev) M.update(ev.event == "WinEnter") end,
+})
+
+-- A query can hide whole lines (conceal_lines: markdown's code fences). Then
+-- every line below them moves when the source shows, and in the reading view
+-- the cursor can sit on a line that isn't drawn, where dd deletes it unseen.
+-- So those patterns are switched off, once per language, and such lines
+-- always show. Found by what they do, not by number, so a query update can't
+-- point this at another pattern.
+local kept = {}
+local function keep_lines(lang)
+  if kept[lang] then return end
+  kept[lang] = true
+  local ok, query = pcall(vim.treesitter.query.get, lang, "highlights")
+  if not ok or not query then return end
+  for id, directives in pairs(query.info.patterns) do
+    for _, directive in ipairs(directives) do
+      if directive[1] == "set!" and directive[2] == "conceal_lines" then
+        query.query:disable_pattern(id)
+        break
+      end
+    end
+  end
+end
+
+-- The highlighter reads the query at its first redraw, after this.
+vim.api.nvim_create_autocmd("FileType", {
+  group = group,
+  callback = function(ev)
+    local lang = vim.treesitter.language.get_lang(ev.match)
+    if lang then keep_lines(lang) end
+  end,
 })
 
 return M

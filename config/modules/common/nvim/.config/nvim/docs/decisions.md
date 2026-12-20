@@ -577,12 +577,16 @@ made to build on one another:
   the markdown layers toggle per buffer, none globally.
 - mdtable now measures concealed text (lua/mdtable/DESIGN.md, "CONCEALED TEXT"),
   or tables with bold or links would misalign by default.
+- WHOLE LINES ARE NEVER HIDDEN. The markdown queries remove a code block's
+  fence lines altogether (conceal_lines). Seen on a real screen: every line
+  below them jumped when the source showed, and in the reading view the cursor
+  could sit on a line that wasn't drawn, where dd deleted it unseen (a pending
+  operator counts as Normal mode). The module switches those patterns off
+  (TSQuery:disable_pattern, found by their conceal_lines directive), so fences
+  always show. Level 1 keeps the lines too, but puts a space for every hidden
+  run and mdtable does not measure it; blanking the fences' text in place
+  would need a query file of ours, and was not wanted.
 - Known and accepted, seen on a real screen:
-  - A code block's fence lines are not drawn at all in the reading view (the
-    queries' conceal_lines), with the cursor on them too, and a pending
-    operator counts as Normal mode. So the cursor can sit on a line that isn't
-    shown, and dd there deletes it unseen. They show while inserting or
-    selecting.
   - 'wrap' breaks lines by their full text: one with a long hidden link target
     wraps early and leaves a short row. Neovim's, no option for it.
   - JSON reads without its quotes, so "1" and 1, "true" and true differ only in
