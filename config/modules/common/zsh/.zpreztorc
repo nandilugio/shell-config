@@ -254,3 +254,7 @@ zstyle ':prezto:module:prompt' theme 'pure'
 # before deleting or overwriting files. Set to 'no' to disable this safer
 # behavior.
 # zstyle ':prezto:module:utility' safe-ops 'yes'
+
+# A coding agent's shell has nobody to answer the prompt, so a command that
+# asks hangs until its timeout and whatever was chained after it never runs.
+[[ -n $CLAUDECODE ]] && zstyle ':prezto:module:utility' safe-ops 'no'

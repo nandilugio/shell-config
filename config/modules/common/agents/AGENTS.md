@@ -80,6 +80,7 @@ After making changes, verify them appropriately using relevant tests, checks, to
 
 - Keep subagents few, two or three at a time, each with a bounded scope, and on a cheaper model when accuracy holds. Fanning out burns through usage limits fast, and a call for depth is not a call for more agents.
 - Announce the end of a long task aloud (`say` on macOS) only when the user agreed to it for that task.
+- The shell that runs your commands has `noclobber` set: `>` onto an existing file fails and leaves the old content in place. Overwrite with `>|`, or write through `tee`.
 
 ## Notes Kept Across Sessions
 
