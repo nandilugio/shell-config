@@ -9,6 +9,8 @@ It is yours to keep, like memory organised for one investigation. Start one when
 
 ## Sections
 
+**Work state** comes first and has no IDs: where the investigation, and any work that follows from it, stands now. A few lines: what is shipped, in review or waiting on someone, the next step, and the branches, pull requests and files someone resuming it needs. It is rewritten in place whenever that changes, never added to. It is the one place this work's state is kept, and what a later session reads first.
+
 With stable IDs, so entries can be cross-referenced without renumbering:
 
 - **F#: Facts.** What was measured, read or run directly. One claim per entry, stating how it was established (the command, the file and line, the arithmetic, the sample) and when. Long evidence (a run's output, a query result, a transcript) stays in a file beside the ledger; the entry gives the result and points to it. When a fact has one plain consequence, say it in the same entry.
