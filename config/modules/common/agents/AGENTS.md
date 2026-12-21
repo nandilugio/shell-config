@@ -85,7 +85,9 @@ After making changes, verify them appropriately using relevant tests, checks, to
 
 Agents read these notes as context, so every line in them costs attention and a stale one misleads. Keep what is valuable, in the shortest form that is still usable, with one home per item, and delete what is done or wrong.
 
-- **Memory:** what changes how you act in later sessions. The user's preferences and corrections, where things are, a gotcha. Small entries.
+- **Memory:** what changes how you act in later sessions: the user's preferences and corrections, where things are, a gotcha. Small entries, each with an index line that names its subject, not its status.
+  - Where a piece of work stands is never a memory, because it goes stale within days. It is kept in that work's ledger, or in the project's plan or tracker. Memory holds at most a pointer to the work: where its notes are, and what would go wrong without reading them.
+  - A lesson that would hold in any project belongs in these instructions or in a skill. Tell the user when you save one, so it can move there.
 - **An investigation ledger** (the `n-ledger` skill): what one investigation has established, with facts kept apart from conclusions. Yours to keep, and closed when the investigation ends.
 - **A to-do list** (the `n-todo` skill): things that came up during a piece of work and were set aside to keep focus, weighed with the user later.
 - **A knowledge base** (the `n-knowledge-base` skill), in projects whose instructions name one: how something works, once it took real effort to establish and a light read would get it wrong. Look at its index before investigating how an area works. In a project without one, such findings go to memory.
