@@ -27,6 +27,7 @@ One `\copy` per query, writing CSV:
 - It writes on the machine running psql. If the user is in a remote shell, ask where.
 - Don't use `\o`, `\gset` or `\pset`: each meta-command line is a separate paste. When a value is needed across queries, inline it or ask for it first. A temporary table filled with `\copy ... FROM` is fine for a long list of ids.
 - Take column names from the schema, not from an earlier result's headers (those may be aliases) or from memory.
+- A read-only role may still be the production server. Bound a query on a large or partitioned table by its partition key, so that the planner prunes; anchor a `LIKE` pattern at its start; and hand over an `EXPLAIN` first when unsure of the plan.
 
 ## MongoDB, through mongosh
 
