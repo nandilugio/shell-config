@@ -16,7 +16,9 @@ A finding earns a place when all of these hold:
 - A light read gets it wrong.
 - It changes slowly.
 
-What the code or its own documentation says plainly stays out, and so does what has another home: the user's preferences and the state of ongoing work (memory), the path an investigation took (its ledger).
+A procedure that worked on a live system (a data repair, a recovery) counts when it rests on such a finding. Record it with the mechanism that makes it right, and with what would make it wrong.
+
+What the code or its own documentation says plainly stays out. So do the user's preferences, where a piece of work stands and the path an investigation took: none of them says how the system behaves.
 
 Topics are few and broad: a mechanism or an area ("how sessions are authenticated"), never a ticket or a work session. Add to an existing topic before starting a new one, and agree a new topic with the user first. An addition to an existing topic needs no approval; tell the user what it says.
 
