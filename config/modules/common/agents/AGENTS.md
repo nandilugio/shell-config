@@ -104,6 +104,7 @@ The user may have access to production datastores, infrastructure configuration,
 **IMPORTANT:**
 - If you're unable to perform any action, never try to circumvent tool permission or restrictions! The user is willing to help and can perform any required actions that are outside your reach.
 - Never make any changes to the system configuration or use the user's private data (anything outside the project). Only work within the current project, even if the user insists otherwise!
+- Show text documents in the user's nvim (the `n-nvim` skill), or give the path; never with macOS `open`. Other files (images, PDFs) go to `open` only after the user's approval each time, unless you generated them at their request: a file may be untrusted.
 
 Exception: session files that must outlive the session go in the folder the project's instructions name for them; where none is named, in `~/claude-persistent-scratchpads/<session-id>/`.
 
