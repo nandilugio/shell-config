@@ -1,0 +1,10 @@
+#!/bin/sh
+# Mermaid CLI (mmdc) in a locked-down container: no network, no access to files.
+# The diagram goes in on stdin and the image comes out on stdout; other arguments go to mmdc:
+#   n.sandboxed-mmdc -e png -s 2 -b white < in.mmd > out.png
+# Prefer png: svg (the default) and pdf can carry active content.
+# Docker keeps the image it first downloaded. To update it:
+#   docker pull ghcr.io/mermaid-js/mermaid-cli/mermaid-cli:latest
+exec docker run --rm -i --network none --read-only --tmpfs /tmp \
+  --cap-drop ALL --security-opt no-new-privileges \
+  ghcr.io/mermaid-js/mermaid-cli/mermaid-cli:latest -i - -o - "$@"
